@@ -203,6 +203,10 @@ section {
   padding-bottom: 0;
 }
 
+#cursos:has(#panel-cursos.is-active) {
+  padding-bottom: 48px;
+}
+
 .section-light { background: var(--bg-light); color: var(--ink); }
 .section-tint  { background: rgba(2, 161, 161, 0.06); color: var(--ink); }
 .section-dark  { background: var(--dark-teal); color: var(--text-on-dark); }
@@ -757,6 +761,11 @@ section {
   stroke: var(--teal);
   flex-shrink: 0;
 }
+.academy-course-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .academy-workshop-card .academy-workshop-meta {
   font-size: 0.85rem;
   color: var(--ink-soft);
@@ -908,7 +917,7 @@ section {
   color: var(--white);
 }
 .academy-feature-content .academy-tag {
-  margin: 0 0 0.5em;
+  margin: 0 8px 0.5em 0;
 }
 .academy-feature-content .academy-course-meta {
   margin: 0 0 0.5em;
@@ -2098,6 +2107,17 @@ section {
   max-height: 300px;
 }
 
+.section-light .faq-item {
+  border-color: var(--line);
+  background: rgba(2, 161, 161, 0.04);
+}
+.section-light .faq-question {
+  color: var(--ink);
+}
+.section-light .faq-answer p {
+  color: var(--ink-soft);
+}
+
 .visual-panel {
   aspect-ratio: 4/3.4;
   border-radius: var(--radius-lg);
@@ -2380,6 +2400,29 @@ section {
   transform: translateY(-2px);
 }
 
+.academy-subscribe-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.academy-subscribe-bar p {
+  margin: 0;
+  font-weight: 600;
+  flex: 1 1 320px;
+}
+
+.academy-subscribe-form {
+  align-items: center;
+}
+
+.cta-banner .newsletter-form {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .newsletter-form {
   position: relative;
   flex-shrink: 0;
@@ -2501,20 +2544,22 @@ section {
 .sol-grid {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
+  max-width: 1220px;
+  margin: 0 auto;
 }
 
 .sol-card {
   display: flex;
-  align-items: stretch;
-  gap: 56px;
-  min-height: calc(100vh - 170px);
-  padding: 40px 0;
+  align-items: center;
+  gap: 37px;
+  padding: 0 0 37px;
   border-bottom: 1px solid var(--line);
 }
 
 .sol-grid > .sol-card:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
 
 .sol-card:nth-child(even) {
@@ -2522,31 +2567,62 @@ section {
 }
 
 .sol-card-media {
-  flex: 0 0 42%;
-  align-self: stretch;
-  border-radius: 14px;
+  flex: 0 0 34%;
+  align-self: center;
+  aspect-ratio: 4 / 2.6;
+  border-radius: 12px;
   background-size: cover;
   background-position: center;
   box-shadow: inset 0 0 0 1px rgba(16, 48, 46, 0.06);
 }
 
-.sol-card:nth-child(1) .sol-card-media { background-image: url("images/linea1-cumplimiento.jpg"); }
-.sol-card:nth-child(2) .sol-card-media { background-image: url("images/campo-mineria-reforestacion.jpg"); }
-.sol-card:nth-child(3) .sol-card-media { background-image: url("images/agroindustria-planta.jpg"); }
-.sol-card:nth-child(4) .sol-card-media { background-image: url("images/artesania-textil.jpg"); }
+.sol-card-body .sol-title-row {
+  margin-bottom: 9px;
+}
+
+.sol-card-body .sol-num {
+  width: 30px;
+  height: 30px;
+  font-size: 0.82rem;
+}
+
+.sol-card-body .sol-kicker {
+  font-size: 1.18rem;
+  text-transform: uppercase;
+}
+
+.sol-card-body > p {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.35;
+  margin-bottom: 9px;
+}
+
+.sol-card-body .sol-feature-list {
+  gap: 7px 21px;
+}
+
+.sol-card-body .sol-feature-list li {
+  font-size: 0.96rem;
+  line-height: 1.3;
+  padding-left: 15px;
+}
+
+.sol-card-body .sol-card-actions {
+  justify-content: center;
+  padding-top: 11px;
+}
+
+.sol-card-body .btn {
+  padding: 9px 18px;
+  font-size: 0.93rem;
+}
 
 .sol-card-body {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
-}
-
-.sol-card-body > p {
-  color: var(--ink-soft);
-  margin-bottom: 20px;
-  font-size: 1.08rem;
-  line-height: 1.5;
 }
 
 .sol-title-row {
@@ -4174,6 +4250,35 @@ section {
   text-align: center;
   font-size: 0.8rem;
   color: var(--text-on-dark-faint);
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-bottom p + p {
+  margin-top: 8px;
+}
+
+.footer-legal a {
+  color: var(--text-on-dark-faint);
+}
+
+.footer-legal a:hover {
+  color: var(--yellow);
+}
+
+.footer-cta {
+  display: inline-flex;
+  margin-top: 18px;
+  background: var(--yellow);
+  color: var(--dark-teal);
+  font-size: 0.85rem;
+  padding: 11px 20px;
+}
+
+.footer-cta:hover {
+  background: #ffbe22;
 }
 
 /* ============================================

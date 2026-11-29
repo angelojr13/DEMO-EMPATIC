@@ -1716,7 +1716,7 @@ function empaticBarSplitHtml(str) {
     var bannerSrc = empaticImageUrl(r.imagen_banner, 1920);
     if (bannerSrc) container.style.setProperty('--course-bg-image', 'url(\'' + bannerSrc + '\')');
 
-    var aliado = r.aliado ? ' · Aliado: ' + r.aliado : '';
+    var aliado = r.aliado ? ' · Descuento exclusivo para aliados' : '';
     var diaHorario = [r.dia, r.horario].filter(Boolean).join(' · ') + aliado;
     document.getElementById('detMetaRow').innerHTML = [
       ['Día y horario', diaHorario],
@@ -1812,7 +1812,7 @@ function empaticActivateScrollEffects(root) {
 empaticActivateScrollEffects(document);
 
 function empaticProgramaCardHtml(r) {
-  var aliado = r.aliado ? ' · Aliado: ' + empaticEscapeHtml(r.aliado) : '';
+  var aliadoTag = r.aliado ? '<span class="academy-tag">Descuento exclusivo para aliados</span>' : '';
   var idUpper = String(r.id || '').toUpperCase();
   var banner = empaticImageUrl(r.imagen_banner, 1920);
   var imgTag = banner
@@ -1825,11 +1825,12 @@ function empaticProgramaCardHtml(r) {
       '<div class="academy-feature-content">' +
         '<h3>' + empaticEscapeHtml(idUpper) + ' · ' + empaticEscapeHtml(r.nombre) + '</h3>' +
         '<span class="academy-tag">' + empaticEscapeHtml(r.card_tag || idUpper) + '</span>' +
+        aliadoTag +
         resumen +
-        '<p class="academy-course-meta">6 cursos · ' + empaticEscapeHtml(r.dia) + ' · ' + empaticEscapeHtml(r.horario) + aliado + '</p>' +
+        '<p class="academy-course-meta">6 cursos · ' + empaticEscapeHtml(r.dia) + ' · ' + empaticEscapeHtml(r.horario) + '</p>' +
         '<p class="academy-course-price">' + empaticEscapeHtml(r.precio_contado) + ' al contado <small>o ' + empaticEscapeHtml(r.precio_cuotas) + '</small></p>' +
         '<div class="academy-feature-actions">' +
-          '<a href="programa.html?id=' + encodeURIComponent(r.id) + '" class="btn btn-outline btn-sm">Conocer el programa</a>' +
+          '<a href="programa.html?id=' + encodeURIComponent(r.id) + '" class="btn btn-outline btn-sm">Conoce el programa</a>' +
           '<button type="button" class="btn btn-outline btn-sm academy-ver-cursos" data-programa="' + empaticEscapeHtml(r.id) + '">Ver sus 6 cursos</button>' +
           '<a href="' + empaticEscapeHtml(r.form_link || '#') + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Matricúlate ya</a>' +
         '</div>' +
@@ -1857,7 +1858,12 @@ function empaticCursoAcademyCardHtml(r) {
         '<span class="academy-tag">' + empaticEscapeHtml(r.card_tag || '') + '</span>' +
       '</div>' +
       '<h3><a href="curso.html?slug=' + encodeURIComponent(r.slug || '') + '">' + empaticEscapeHtml(r.titulo) + '</a></h3>' +
-      '<p class="academy-course-meta"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>' + empaticEscapeHtml(programaLabel) + ' · Inicio ' + empaticEscapeHtml(empaticFormatFechaSheet(r.inicio)) + ' · ' + empaticEscapeHtml(r.horario) + '</span></p>' +
+      '<p class="academy-course-meta"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+        '<span class="academy-course-meta-lines">' +
+          '<span class="academy-course-meta-line">' + empaticEscapeHtml(programaLabel) + ' · Inicio ' + empaticEscapeHtml(empaticFormatFechaSheet(r.inicio)) + '</span>' +
+          '<span class="academy-course-meta-line">Horario ' + empaticEscapeHtml(r.horario) + '</span>' +
+        '</span>' +
+      '</p>' +
       '<p class="academy-course-price">' + empaticEscapeHtml(r.inversion) + ' <small>· ' + empaticEscapeHtml(r.precio_aliado) + ' aliados</small></p>' +
       '<div class="academy-feature-actions">' +
         '<a href="curso.html?slug=' + encodeURIComponent(r.slug || '') + '" class="btn btn-outline btn-sm">Ver curso</a>' +
@@ -1883,7 +1889,7 @@ function empaticWorkshopCardHtml(r) {
         '<p class="academy-course-meta"><strong>Tu equipo se lleva:</strong> ' + empaticEscapeHtml(r.llevas) + '</p>' +
         '<p class="academy-course-meta"><strong>Dirigido a:</strong> ' + empaticEscapeHtml(r.dirigido_a) + '</p>' +
         '<div class="academy-feature-actions">' +
-          '<a href="' + waHref + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Quiero más información</a>' +
+          '<a href="' + waHref + '" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Cotiza para tu equipo</a>' +
         '</div>' +
       '</div>' +
     '</div>'
@@ -1912,8 +1918,9 @@ function empaticWorkshopCardHtml(r) {
     });
   });
 
-  if (window.location.hash === '#cursos') {
-    activatePanel('panel-cursos');
+  var hashPanelMap = { '#programas': 'panel-programas', '#cursos': 'panel-cursos', '#workshops': 'panel-workshops' };
+  if (hashPanelMap[window.location.hash]) {
+    activatePanel(hashPanelMap[window.location.hash]);
   }
 
   var programasGrid = document.getElementById('programasGrid');
