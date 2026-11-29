@@ -192,6 +192,16 @@ section {
 .section {
   padding: var(--section-pad) 0;
 }
+.section-pad-sm {
+  padding: var(--section-pad-sm) 0;
+}
+/* Las tarjetas de Programas/Cursos/Workshops son full-bleed (se salen del
+   container) y ya traen su propio borde/fondo oscuro; con el padding normal
+   de .section queda un bloque crema vacio enorme antes de la siguiente
+   seccion, asi que aqui recortamos solo el padding inferior. */
+#cursos {
+  padding-bottom: 0;
+}
 
 .section-light { background: var(--bg-light); color: var(--ink); }
 .section-tint  { background: rgba(2, 161, 161, 0.06); color: var(--ink); }
@@ -225,6 +235,12 @@ section {
   font-size: 0.76rem;
   color: var(--teal);
   margin-bottom: 14px;
+}
+
+/* Variante mas grande para el eyebrow del hero de Casos de exito: el texto
+   "Casos de exito - Podcast..." hace de titular doble, necesita mas peso. */
+.eyebrow--lg {
+  font-size: 1.05rem;
 }
 
 .section-dark .eyebrow { color: var(--yellow); }
@@ -433,6 +449,18 @@ section {
 .nav-item.has-dropdown {
   position: relative;
 }
+.nav-dropdown-toggle {
+  display: none;
+  background: none;
+  border: none;
+  padding: 6px;
+  margin: 0;
+  color: var(--yellow);
+  opacity: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
 .nav-dropdown {
   display: none;
   position: absolute;
@@ -564,11 +592,93 @@ section {
   border-top: 4px solid var(--teal);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.academy-course-card:hover,
-.academy-program-card:hover,
-.academy-workshop-card:hover {
+.card.academy-course-card:hover,
+.card.academy-program-card:hover,
+.card.academy-workshop-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 16px 32px rgba(10, 44, 47, 0.12);
+}
+/* Teaser de Academy en el home: la foto del programa va arriba, a todo el
+   ancho de la tarjeta, con el tag P1..P4 superpuesto abajo a la izquierda. */
+.card.academy-program-card {
+  /* .card.academy-program-card (2 clases) en vez de .academy-program-card
+     (1 clase): .card ya trae "padding: 32px" con la misma especificidad y
+     aparece mas abajo en este archivo, asi que sin este empate a favor
+     seguia ganando el padding de 32px y dejaba ese espacio alrededor de
+     la foto que se ve en la captura. */
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+  border-top: none;
+  /* Esta tarjeta vive sobre la seccion verde oscura de Academy: el borde
+     claro de .card y la sombra oscura por defecto casi no se notan ahi,
+     asi que le damos su propio contorno sutil + una sombra mas marcada
+     para que se vea "flotando" sobre el verde en vez de plana. */
+  border: 1px solid rgba(246, 236, 215, 0.12);
+  box-shadow: 0 18px 36px rgba(4, 20, 22, 0.45);
+}
+.card.academy-program-card:hover {
+  border-color: rgba(246, 236, 215, 0.22);
+}
+/* Acento de color a la izquierda del texto, alternando teal/amarillo como
+   el resto de tarjetas de Academy, para que cada programa se distinga
+   tambien fuera de la foto. */
+.academy-program-card-body {
+  border-top: 3px solid var(--teal);
+}
+.academy-program-card:nth-child(even) .academy-program-card-body {
+  border-top-color: var(--yellow);
+}
+.academy-program-card-media {
+  position: relative;
+  width: 100%;
+  /* Mismo ratio que las imagenes -card.jpg (1920x505, ya recortadas para
+     quitar la franja de arriba con el logo EMPATIC), asi object-fit:cover
+     casi no tiene que recortar nada mas. */
+  aspect-ratio: 1920 / 505;
+  overflow: hidden;
+  background: var(--dark-teal);
+  /* Redondeo explicito de las esquinas superiores: no depender solo del
+     overflow:hidden + border-radius heredado de .card, que a veces no se
+     nota si algo mas adentro pinta por encima. */
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+.academy-program-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.4s ease-in-out;
+}
+.academy-program-card:hover .academy-program-card-media img,
+.academy-program-card:focus-within .academy-program-card-media img {
+  transform: scale(1.06);
+}
+.academy-program-card-media::after {
+  /* Degradado abajo para que el tag P1..P4 siempre se lea bien, sin
+     importar que tan clara sea la foto en esa esquina. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(8, 31, 33, 0.65) 0%, rgba(8, 31, 33, 0) 45%);
+  pointer-events: none;
+}
+.academy-program-card-media .academy-tag {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 14px;
+}
+.academy-program-card-body {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
 }
 .academy-program-card .icon-badge,
 .academy-course-card .icon-badge,
@@ -708,11 +818,31 @@ section {
   background: var(--dark-teal);
   border-bottom-color: var(--teal);
 }
+/* Velo oscuro de izquierda a derecha: el texto siempre cae sobre esta zona,
+   asi que siempre se lee bien sin importar que haya debajo en la foto. */
+.academy-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 31, 33, 0.9) 0%, rgba(8, 31, 33, 0.72) 35%, rgba(8, 31, 33, 0.3) 58%, rgba(8, 31, 33, 0) 78%);
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  pointer-events: none;
+  z-index: 1;
+}
+.academy-feature:hover::before,
+.academy-feature:focus-within::before {
+  opacity: 1;
+}
 .academy-feature-img {
   width: 100%;
   height: auto;
   aspect-ratio: 1920 / 560;
   object-fit: cover;
+  /* Las fotos de programas traen el logo EMPATIC arriba a la derecha; si el
+     recorte fuera centrado se comia parte del logo por arriba. Anclando
+     arriba, el recorte de object-fit:cover siempre sale por abajo. */
+  object-position: top;
   display: block;
   visibility: hidden;
   opacity: 0;
@@ -730,13 +860,14 @@ section {
 .academy-feature-content {
   width: 90%;
   position: absolute;
+  z-index: 2;
   margin: 0 auto;
   left: 0;
   right: 0;
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  justify-content: space-between;
+  /* Bloque normal, no flex: asi cada hijo (tag, meta, precio, botones) cae
+     siempre en su propia linea, con su propio ancho (fit-content donde
+     corresponda), sin que ninguna regla de flex lo estire de mas. */
+  display: block;
   padding-right: 32%;
   /* Deja espacio fijo arriba para el h3 (que es position:absolute y no empuja el
      resto del contenido), suficiente para titulos de hasta 3 lineas al tamano
@@ -760,7 +891,7 @@ section {
 }
 .academy-feature:hover .academy-feature-content h3,
 .academy-feature:focus-within .academy-feature-content h3 {
-  transform: scale(1);
+  transform: scale(1.15);
   color: var(--white);
   top: 0;
 }
@@ -815,12 +946,73 @@ section {
   border-color: var(--white);
   background: rgba(246, 236, 215, 0.08);
 }
-@media (max-width: 760px) {
-  .academy-feature-content {
-    padding-right: 6%;
+/* Por debajo de 1180px no hay mouse confiable para el hover (tablet, laptop
+   chica, celular), asi que la tarjeta deja de depender de :hover/:focus-within:
+   imagen arriba, contenido siempre visible debajo, todo en flujo normal (nada
+   de position:absolute) para que no se superponga con la fila siguiente. */
+@media (max-width: 1180px) {
+  /* Por debajo de 1180px no hay hover confiable (tablet, laptop chica,
+     celular). En vez de ocultar el contenido hasta el hover, lo dejamos
+     siempre visible e incrustado sobre la propia foto (como spda.org.pe/
+     formacion). Clave: aqui la FOTO es la que se pone position:absolute
+     (de fondo, cubriendo toda la tarjeta via object-fit:cover) y el
+     CONTENIDO queda en flujo normal (position:relative) para que sea el
+     contenido quien decide el alto real de la tarjeta. Al reves (como
+     antes) el contenido se desbordaba hacia arriba cuando el texto era
+     mas alto que la foto, tapando los botones de pestañas de arriba. */
+  .academy-feature {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    min-height: 420px;
   }
-  .academy-feature-content h3 {
-    transform: scale(1.25);
+  .academy-feature-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    visibility: visible;
+    opacity: 1;
+    z-index: 0;
+  }
+  .academy-feature::before {
+    opacity: 1;
+    background: linear-gradient(180deg,
+      rgba(8, 31, 33, 0.45) 0%,
+      rgba(8, 31, 33, 0.72) 14%,
+      rgba(8, 31, 33, 0.86) 100%);
+  }
+  .academy-feature-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 28px 20px 26px;
+  }
+  .academy-feature-content h3,
+  .academy-feature:hover .academy-feature-content h3,
+  .academy-feature:focus-within .academy-feature-content h3 {
+    position: static;
+    transform: none;
+    width: 100%;
+    color: var(--white);
+    margin: 0 0 12px;
+    padding-top: 0;
+  }
+  .academy-feature-content .academy-tag,
+  .academy-feature-content .academy-course-meta,
+  .academy-feature-content .academy-course-price,
+  .academy-feature-content .academy-feature-actions,
+  .academy-feature:hover .academy-feature-content .academy-tag,
+  .academy-feature:hover .academy-feature-content .academy-course-meta,
+  .academy-feature:hover .academy-feature-content .academy-course-price,
+  .academy-feature:hover .academy-feature-content .academy-feature-actions,
+  .academy-feature:focus-within .academy-feature-content .academy-tag,
+  .academy-feature:focus-within .academy-feature-content .academy-course-meta,
+  .academy-feature:focus-within .academy-feature-content .academy-course-price,
+  .academy-feature:focus-within .academy-feature-content .academy-feature-actions {
+    visibility: visible;
+    opacity: 1;
   }
 }
 .academy-course-price {
@@ -917,24 +1109,34 @@ section {
   text-align: left;
 }
 @media (max-width: 760px) {
+  .academy-payment-block {
+    padding: 24px 22px;
+  }
   .academy-payment-block > div {
     border-left: none;
     padding-left: 0;
     border-top: 1px solid var(--line);
-    padding-top: 22px;
+    padding-top: 16px;
   }
   .academy-payment-block > div:first-child {
     border-top: none;
     padding-top: 0;
   }
   .academy-payment-block > div:not(:first-child) {
-    margin-top: 22px;
+    margin-top: 16px;
+  }
+  .academy-payment-block .icon-badge {
+    margin-bottom: 8px;
   }
   .academy-payment-note {
     flex-direction: column;
+    align-items: center;
     text-align: center;
+    margin-top: 16px;
+    padding: 16px 20px;
   }
   .academy-payment-note p {
+    flex: 0 0 auto;
     text-align: center;
   }
 }
@@ -1050,7 +1252,7 @@ section {
   overflow: hidden;
 }
 
-.page-header--soluciones  { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-soluciones.jpg") center/cover no-repeat; }
+.page-header--soluciones  { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-field.jpg") center/cover no-repeat; }
 .page-header--contacto    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-contacto.jpg") center/cover no-repeat; }
 .page-header--negocios    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-wide.jpg") center/cover no-repeat; }
 .page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-negocios-sostenibles.jpg") center/cover no-repeat; }
@@ -1403,6 +1605,30 @@ section {
   flex-wrap: wrap;
 }
 
+/* Trigger chico para abrir el modal de "todos los episodios" del podcast,
+   usado en el hero de Casos de exito: no es una seccion aparte con su
+   propio titulo grande, solo un link discreto debajo de los botones. */
+.podcast-ver-todos-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.podcast-ver-todos-link:hover {
+  color: var(--yellow);
+}
+
 .hero .btn-primary {
   background: var(--yellow);
   color: var(--dark-teal);
@@ -1547,6 +1773,9 @@ section {
 
 .icon-badge.yellow { background: rgba(240, 173, 0, 0.14); }
 .icon-badge.yellow svg { stroke: var(--yellow); }
+.icon-badge.danger { background: rgba(192, 69, 58, 0.12); }
+.icon-badge.danger svg { stroke: #c0453a; }
+.card:hover .icon-badge.danger { background: rgba(192, 69, 58, 0.2); }
 
 .section-dark .icon-badge { background: rgba(246, 236, 215, 0.1); }
 .section-dark .icon-badge svg { stroke: var(--yellow); }
@@ -1715,6 +1944,158 @@ section {
   .vm-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.plan-badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--dark-teal);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.vm-meta {
+  width: 100%;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.vm-meta p {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.vm-meta p:last-child { margin-bottom: 0; }
+.vm-meta strong { color: var(--ink); }
+
+.vm-card .btn {
+  margin-top: 18px;
+  width: 100%;
+  justify-content: center;
+}
+.vm-card .btn-outline {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.vm-card .btn-outline:hover {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+/* Tarjetas de "Los 6 entregables": igual altura, numero + icono, lista de
+   "que recibes" (reusa .detail-check-list) y linea final "Te sirve para". */
+.deliverable-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.deliverable-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.deliverable-head .icon-badge {
+  margin-bottom: 0;
+}
+.deliverable-num {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 2rem;
+  color: rgba(2, 161, 161, 0.55);
+}
+.deliverable-card h3 {
+  margin: 4px 0 10px;
+}
+.deliverable-card > p {
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+}
+.deliverable-label {
+  display: block;
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  color: var(--teal-deep);
+  margin-bottom: 10px;
+}
+.deliverable-card .detail-check-list {
+  margin-bottom: 18px;
+}
+.deliverable-card .detail-check-list li {
+  font-size: 0.94rem;
+}
+.deliverable-sirve {
+  margin: auto 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--teal-deep);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+.deliverable-sirve strong {
+  font-weight: 800;
+}
+
+/* Acordeon de preguntas frecuentes */
+.faq-list {
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq-item {
+  border: 1px solid rgba(246, 236, 215, 0.16);
+  border-radius: 14px;
+  background: rgba(246, 236, 215, 0.04);
+  overflow: hidden;
+}
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  background: none;
+  border: none;
+  color: var(--white);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.02rem;
+  text-align: left;
+  cursor: pointer;
+}
+.faq-chevron {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+.faq-item.is-open .faq-chevron {
+  transform: rotate(180deg);
+}
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  padding: 0 24px;
+}
+.faq-answer p {
+  margin: 0 0 22px;
+  color: var(--text-on-dark);
+  line-height: 1.6;
+}
+.faq-item.is-open .faq-answer {
+  max-height: 300px;
 }
 
 .visual-panel {
@@ -2559,6 +2940,175 @@ section {
   color: var(--text-on-dark);
 }
 
+/* ---------- Casos de exito: destacado + grilla filtrable (sin auto-scroll) ---------- */
+.caso-featured-wrap {
+  margin-bottom: 28px;
+}
+
+.caso-featured {
+  position: relative;
+  display: block;
+  min-height: 280px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--dark-teal) center/cover no-repeat;
+  text-decoration: none;
+}
+
+.caso-featured::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8,31,33,0.92) 0%, rgba(8,31,33,0.72) 40%, rgba(8,31,33,0.25) 75%, rgba(8,31,33,0) 100%);
+}
+
+.caso-featured-body {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.caso-featured-body .biz-card-tag {
+  background: rgba(246, 236, 215, 0.92);
+  color: var(--dark-teal);
+}
+
+.caso-featured-body .biz-card-sector {
+  color: var(--yellow);
+}
+
+.caso-featured-body h3 {
+  color: var(--white);
+  font-size: var(--fs-h3);
+}
+
+.caso-featured-body p {
+  color: var(--text-on-dark);
+}
+
+.caso-featured-body .btn-primary {
+  margin-top: 8px;
+}
+
+.caso-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.caso-filter-chip {
+  font-family: var(--font-head);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.caso-filter-chip:hover {
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+
+.caso-filter-chip.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--white);
+}
+
+.caso-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  justify-content: flex-end;
+  text-decoration: none;
+}
+
+.caso-card .biz-card-sector {
+  color: var(--teal-deep);
+}
+
+.caso-card .link-arrow {
+  margin-top: 4px;
+}
+
+.caso-card--photo {
+  border-style: solid;
+  border-color: transparent;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.caso-card--photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,44,47,0.15) 0%, rgba(10,44,47,0.88) 100%);
+}
+
+.caso-card--photo > * {
+  position: relative;
+  z-index: 1;
+}
+
+.caso-card--photo .biz-card-sector {
+  color: var(--yellow);
+}
+
+.caso-card--photo h4 {
+  color: var(--white);
+}
+
+.caso-card--photo p {
+  color: var(--text-on-dark);
+}
+
+.caso-card--photo .link-arrow {
+  color: var(--white);
+}
+
+/* Estado "proximamente": se muestra en vez de la grilla mientras el Sheet
+   no tiene filas reales todavia (p.ej. solo tenia datos de prueba). */
+.caso-empty-state {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 32px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.caso-empty-state .eyebrow {
+  margin-bottom: 10px;
+}
+
+.caso-empty-state h3 {
+  margin-bottom: 10px;
+  /* Esta tarjeta es clara (var(--surface)) aunque la seccion que la rodea
+     sea .section-dark: sin esto, la regla ".section-dark h3 { color:white }"
+     pintaba el titulo en blanco sobre un fondo casi blanco (invisible). */
+  color: var(--ink);
+}
+
+.caso-empty-state p {
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+
 /* ---------- Tarjetas de curso (Empatic Academy) ---------- */
 .novedades-page.cursos-grid {
   display: flex;
@@ -2944,14 +3494,47 @@ section {
 }
 
 .approach-card {
-  text-align: left;
+  text-align: center;
 }
-
 .approach-card .icon-badge {
   width: 72px;
   height: 72px;
   border-radius: 18px;
-  margin-bottom: 22px;
+  margin: 0 auto 22px;
+}
+.approach-card h3 {
+  text-align: center;
+}
+.approach-card p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* Tarjetas con icono y titulo centrados y parrafo justificado (Servicios,
+   Metodo de inteligencia territorial). hyphens:auto evita los huecos feos
+   que deja el justificado cuando una palabra larga no entra en la linea. */
+.card--icon-center {
+  text-align: center;
+}
+.card--icon-center .icon-badge {
+  margin: 0 auto 18px;
+}
+.card--icon-center h3 {
+  text-align: center;
+}
+.card--icon-center p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* Clase reutilizable para justificar cualquier parrafo suelto fuera de una
+   tarjeta (ej. el texto de "Sobre EMPATIC" en el home). */
+.text-justify {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .approach-card .icon-badge svg {
@@ -3635,12 +4218,33 @@ section {
     opacity: 1 !important;
   }
 
-  /* Dentro del drawer móvil los desplegables van siempre abiertos, sin hover: */
+  /* Dentro del drawer móvil los desplegables van colapsados por defecto;
+     el chevron (.nav-dropdown-toggle) los abre/cierra tipo acordeón. */
+  .nav-links {
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    flex-wrap: wrap;
+  }
   .nav-item.has-dropdown {
     width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-item.has-dropdown > a {
+    flex: 1 1 auto;
+  }
+  .nav-dropdown-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    transition: transform 0.25s ease;
+  }
+  .nav-item.has-dropdown.dropdown-open .nav-dropdown-toggle {
+    transform: rotate(180deg);
   }
   .nav-dropdown {
-    display: flex;
+    display: none;
     flex-direction: column;
     position: static;
     transform: none;
@@ -3648,6 +4252,10 @@ section {
     box-shadow: none;
     margin: 10px 0 0;
     width: 100%;
+    flex-basis: 100%;
+  }
+  .nav-item.has-dropdown.dropdown-open .nav-dropdown {
+    display: flex;
   }
 }
 
@@ -4491,7 +5099,8 @@ section {
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  padding: 20px 0;
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 
 .academy-access-text {
@@ -4550,10 +5159,14 @@ section {
   .academy-access-bar-inner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 18px;
+    padding-top: 26px;
+    padding-bottom: 26px;
   }
 
   .academy-access-link {
     white-space: normal;
+    margin-left: 60px;
   }
 }
 
@@ -4575,7 +5188,8 @@ section {
   grid-template-columns: 1fr 460px;
   gap: 40px;
   align-items: start;
-  padding: 28px 0 56px;
+  padding-top: 28px;
+  padding-bottom: 56px;
 }
 
 .course-hero-photo-copy .eyebrow {
@@ -4608,14 +5222,23 @@ section {
 
 .course-discount-banner {
   margin: -32px -30px 18px;
-  padding: 12px 20px;
-  background: linear-gradient(100deg, #e4572e 0%, #ff7a3d 100%);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.82rem;
+  padding: 13px 20px;
+  background: linear-gradient(100deg, var(--yellow) 0%, #ffc94d 100%);
+  color: var(--dark-teal);
+  font-weight: 800;
+  font-size: 0.84rem;
   text-align: center;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   line-height: 1.3;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.course-discount-banner::before {
+  content: "⚡";
+  font-size: 0.95rem;
 }
 
 .course-hero-form-tag {

@@ -1,13 +1,83 @@
+/* ---------- Interruptores manuales: Casos de exito / Podcast / Novedades ---------- */
+/* Angie: mientras el Sheet todavia tenga filas de prueba (no casos, episodios,
+   articulos o actividades reales), deja esto en "false" para que la pagina
+   muestre el estado "Proximamente" en vez de esos datos dummy. Apenas
+   reemplaces las filas de prueba por contenido real en el Sheet que
+   corresponda, cambia el valor a "true" (o borra la linea) y esa seccion
+   pasa a mostrar la grilla/carrusel real solita. */
+var EMPATIC_CASOS_LISTOS = false;
+var EMPATIC_PODCAST_LISTO = false;
+var EMPATIC_ARTICULOS_LISTOS = false;
+var EMPATIC_ACTIVIDADES_LISTAS = false;
+
 const nav = document.querySelector('.nav');
 const navToggle = document.getElementById('navToggle');
 
+function empaticCollapseNavDropdowns() {
+  document.querySelectorAll('.nav-item.has-dropdown.dropdown-open').forEach((item) => {
+    item.classList.remove('dropdown-open');
+    const toggle = item.querySelector('.nav-dropdown-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  });
+}
+
 navToggle.addEventListener('click', () => {
   nav.classList.toggle('menu-open');
+  if (!nav.classList.contains('menu-open')) empaticCollapseNavDropdowns();
 });
 
 document.querySelectorAll('.nav-links a').forEach((link) => {
   link.addEventListener('click', () => {
     nav.classList.remove('menu-open');
+    empaticCollapseNavDropdowns();
+  });
+});
+
+document.querySelectorAll('.nav-dropdown-toggle').forEach((toggle) => {
+  toggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    const item = toggle.closest('.nav-item.has-dropdown');
+    if (!item) return;
+    const isOpen = item.classList.toggle('dropdown-open');
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+});
+
+document.querySelectorAll('.faq-question').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.faq-item');
+    if (!item) return;
+    const isOpen = item.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+});
+
+/* ---------- Formularios del sitio (contacto, postulaciones, newsletter,
+   libro de reclamaciones): se guardan en la hoja "EMPATIC - Formularios Web"
+   via doPost del Apps Script. Cada <form> trae su propio data-form-tipo. ---------- */
+document.querySelectorAll('form[data-form-tipo]').forEach((form) => {
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalLabel = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+    }
+    const body = new URLSearchParams(new FormData(form));
+    body.set('tipo', form.getAttribute('data-form-tipo'));
+    fetch(EMPATIC_API, { method: 'POST', mode: 'no-cors', body: body })
+      .then(() => {
+        form.innerHTML = '<p class="contact-form-note">¡Gracias! Hemos recibido tu información y te contactaremos pronto.</p>';
+      })
+      .catch((err) => {
+        console.error('No se pudo enviar el formulario:', err);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
+        }
+        alert('Hubo un problema al enviar tu información. Intenta de nuevo o escríbenos por WhatsApp.');
+      });
   });
 });
 
@@ -58,12 +128,14 @@ const revealSelectors = [
   '.report-facts', '.community-actions', '.contact-form', '.contact-points',
   '.legal-content h2', '.legal-content h3', '.legal-content p',
   '.vm-card', '.director-grid', '.team-carousel-wrap',
+  '.detail-section', '.academy-payment-block', '.case-hero-quote',
+  '.case-hero-attribution', '.footer-brand', '.footer-col',
 ];
 const revealEls = document.querySelectorAll(revealSelectors.join(','));
 
 revealEls.forEach((el) => el.classList.add('reveal'));
 
-document.querySelectorAll('.grid-2, .grid-3, .grid-4, .sol-grid, .solutions-teaser, .values-grid, .approach-grid, .pillars, .stat-grid, .photo-grid, .mv-mini, .vm-grid, .team-grid, .event-gallery, .biz-grid, .contact-grid, .contact-points').forEach((grid) => {
+document.querySelectorAll('.grid-2, .grid-3, .grid-4, .sol-grid, .solutions-teaser, .values-grid, .approach-grid, .pillars, .stat-grid, .photo-grid, .mv-mini, .vm-grid, .team-grid, .event-gallery, .biz-grid, .contact-grid, .contact-points, .footer-grid').forEach((grid) => {
   [...grid.children].forEach((child, idx) => {
     if (child.classList.contains('reveal')) {
       child.style.transitionDelay = `${Math.min(idx * 70, 280)}ms`;
@@ -394,11 +466,11 @@ function initAeHeroSlider() {
 var EMPATIC_API = 'https://script.google.com/macros/s/AKfycbwadP6bNL6QE1vpOETkxhTkNLGaVY5DZ8CzfUrgIIYPOZRfFLVRfxUovrU1HM_svD0/exec';
 var TEAM_PAGE_SIZE = 5;
 
-function empaticImageUrl(link) {
+function empaticImageUrl(link, width) {
   if (!link) return '';
   var driveMatch = String(link).match(/\/d\/([a-zA-Z0-9_-]{10,})/) || String(link).match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
   if (driveMatch) {
-    return 'https://lh3.googleusercontent.com/d/' + driveMatch[1] + '=w600';
+    return 'https://lh3.googleusercontent.com/d/' + driveMatch[1] + '=w' + (width || 600);
   }
   return link;
 }
@@ -529,6 +601,11 @@ function initTeamBioBubbles(cards) {
   var track = document.getElementById('teamTrack');
   if (!nextBtn || !prevBtn || !track) return;
 
+  /* El resto de nosotros.html (Quienes somos, Vision y mision, Principios,
+     Responsabilidad social) es HTML fijo, no depende de este fetch: se
+     muestra de inmediato y no se espera a que cargue el carrusel de equipo. */
+  empaticHideLoadingOverlay();
+
   fetch(EMPATIC_API + '?tipo=consultores')
     .then(function (res) { return res.json(); })
     .then(function (data) {
@@ -548,9 +625,6 @@ function initTeamBioBubbles(cards) {
     })
     .catch(function (err) {
       console.error('No se pudo cargar el equipo consultor:', err);
-    })
-    .finally(function () {
-      empaticHideLoadingOverlay();
     });
 })();
 
@@ -776,33 +850,33 @@ function empaticActividadCardHtml(r) {
   );
 }
 
+/* El hero de Casos de exito promociona el ultimo episodio del podcast en vez
+   de mostrar un carrusel completo: solo necesita el link del episodio mas
+   reciente (primera fila del Sheet "EMPATIC - Podcast") y el boton chico de
+   "ver todos los episodios" que abre el modal con la lista completa. */
 (function () {
-  var track = document.getElementById('podcastTrack');
-  var nextBtn = document.getElementById('podcastNextBtn');
-  var prevBtn = document.getElementById('podcastPrevBtn');
+  var heroBtn = document.getElementById('heroPodcastBtn');
   var verTodosBtn = document.getElementById('podcastVerTodosBtn');
   var modalOverlay = document.getElementById('podcastModalOverlay');
   var modalClose = document.getElementById('podcastModalClose');
   var modalGrid = document.getElementById('podcastModalGrid');
-  if (!track || !nextBtn || !prevBtn) return;
+  if (!heroBtn && !verTodosBtn) return;
 
   empaticFetchTipo('podcast').then(function (rows) {
-    if (!rows.length) {
-      track.closest('.novedades-carousel-wrap').style.display = 'none';
-      if (verTodosBtn) verTodosBtn.closest('.novedades-ver-todos').style.display = 'none';
+    if (!EMPATIC_PODCAST_LISTO || !rows.length) {
+      if (heroBtn) heroBtn.style.display = 'none';
+      if (verTodosBtn) verTodosBtn.style.display = 'none';
       return;
     }
-    var pages = empaticBuildCircularPages(rows, PODCAST_PAGE_SIZE);
-    var pagesHtml = pages.map(function (pageItems) {
-      return '<div class="novedades-page podcast-grid">' + pageItems.map(empaticPodcastCardHtml).join('') + '</div>';
-    }).join('');
-    track.innerHTML = pagesHtml;
-    empaticApplyBgUrls(track);
-    initNovedadesCarousel(track, nextBtn, prevBtn, { circular: true, autoplayMs: PODCAST_AUTOPLAY_MS });
+
+    if (heroBtn) {
+      var ultimo = rows[0];
+      heroBtn.href = 'podcast-episodio.html?slug=' + encodeURIComponent(empaticItemSlug([ultimo.episodio, ultimo.titulo]));
+    }
 
     if (verTodosBtn) {
       if (!modalOverlay || !modalGrid) {
-        verTodosBtn.closest('.novedades-ver-todos').style.display = 'none';
+        verTodosBtn.style.display = 'none';
       } else {
         function openModal() {
           modalGrid.innerHTML = rows.map(empaticPodcastListItemHtml).join('');
@@ -836,8 +910,15 @@ function empaticActividadCardHtml(r) {
   if (!track || !nextBtn || !prevBtn) return;
 
   empaticFetchTipo('articulos').then(function (rows) {
-    if (!rows.length) {
-      track.closest('.novedades-carousel-wrap').style.display = 'none';
+    if (!EMPATIC_ARTICULOS_LISTOS || !rows.length) {
+      var wrap = track.closest('.novedades-carousel-wrap');
+      wrap.innerHTML =
+        '<div class="caso-empty-state reveal-up">' +
+          '<span class="eyebrow">Próximamente</span>' +
+          '<h3>Estamos preparando nuestros primeros artículos</h3>' +
+          '<p>Muy pronto vas a encontrar aquí artículos de opinión, guías prácticas y reportes de impacto sobre sostenibilidad y gestión territorial.</p>' +
+        '</div>';
+      empaticActivateScrollEffects(wrap);
       return;
     }
     var pages = empaticBuildCircularPages(rows, ARTICULOS_PAGE_SIZE);
@@ -861,8 +942,15 @@ function empaticActividadCardHtml(r) {
   if (!track || !nextBtn || !prevBtn) return;
 
   empaticFetchTipo('actividades').then(function (rows) {
-    if (!rows.length) {
-      track.closest('.novedades-carousel-wrap').style.display = 'none';
+    if (!EMPATIC_ACTIVIDADES_LISTAS || !rows.length) {
+      var wrap = track.closest('.novedades-carousel-wrap');
+      wrap.innerHTML =
+        '<div class="caso-empty-state reveal-up">' +
+          '<span class="eyebrow">Próximamente</span>' +
+          '<h3>Estamos documentando nuestra presencia en territorio</h3>' +
+          '<p>Muy pronto vas a encontrar aquí nuestra participación en foros, congresos, talleres regionales e intervenciones comunitarias.</p>' +
+        '</div>';
+      empaticActivateScrollEffects(wrap);
       return;
     }
     var pages = empaticBuildCircularPages(rows, ACTIVIDADES_PAGE_SIZE);
@@ -1197,57 +1285,108 @@ function empaticDetalleNotFound(titulo, mensaje) {
   });
 })();
 
-/* ---------- Negocios Sostenibles: carrusel de empresas desde Google Sheets ---------- */
+/* ---------- Casos de exito: destacado + grilla filtrable por sector ---------- */
 var BIZ_LOGO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
-function empaticBizCardHtml(r, hidden) {
-  var tag = r.slug ? 'Caso destacado' : 'Próximamente';
+function empaticCasoCardHtml(r) {
   var portada = empaticImageUrl(r.imagen_portada);
-  var cls = 'biz-card-mini' + (portada ? ' biz-card-mini--photo' : '');
+  var cls = 'card reveal-up caso-card' + (portada ? ' caso-card--photo' : '');
   var bgAttr = portada ? ' data-bg-url="' + empaticEscapeHtml(portada) + '"' : '';
-  var hiddenAttrs = hidden ? ' aria-hidden="true" tabindex="-1"' : '';
+  var sectorAttr = ' data-sector="' + empaticEscapeHtml(r.sector || '') + '"';
   var inner =
-    '<div class="biz-card-top">' +
-      '<div class="biz-card-logo" aria-hidden="true">' + BIZ_LOGO_SVG + '</div>' +
-      '<span class="biz-card-tag">' + empaticEscapeHtml(tag) + '</span>' +
-    '</div>' +
     '<span class="biz-card-sector">' + empaticEscapeHtml(r.sector) + '</span>' +
     '<h4>' + empaticEscapeHtml(r.nombre) + '</h4>' +
-    '<p>' + empaticEscapeHtml(r.resumen) + '</p>';
+    '<p>' + empaticEscapeHtml(r.resumen) + '</p>' +
+    '<span class="link-arrow">Ver caso →</span>';
   if (r.slug) {
-    return '<a href="caso.html?slug=' + encodeURIComponent(r.slug) + '" class="' + cls + '"' + bgAttr + hiddenAttrs + '>' + inner + '</a>';
+    return '<a href="caso.html?slug=' + encodeURIComponent(r.slug) + '" class="' + cls + '"' + bgAttr + sectorAttr + '>' + inner + '</a>';
   }
-  return '<div class="' + cls + '"' + bgAttr + hiddenAttrs + '>' + inner + '</div>';
+  return '<div class="' + cls + '"' + bgAttr + sectorAttr + '>' + inner + '</div>';
+}
+
+/* El destacado es la primera fila del Sheet "EMPATIC - Negocios Sostenibles":
+   para cambiar cual caso aparece destacado basta con reordenar esa fila
+   al inicio, sin tocar nada de codigo. */
+function empaticCasoFeaturedHtml(r) {
+  if (!r || !r.slug) return '';
+  var portada = empaticImageUrl(r.imagen_portada);
+  var bgAttr = portada ? ' data-bg-url="' + empaticEscapeHtml(portada) + '"' : '';
+  var inner =
+    '<div class="caso-featured-body">' +
+      '<span class="biz-card-tag">Caso destacado</span>' +
+      '<span class="biz-card-sector">' + empaticEscapeHtml(r.sector) + '</span>' +
+      '<h3>' + empaticEscapeHtml(r.nombre) + '</h3>' +
+      '<p>' + empaticEscapeHtml(r.resumen) + '</p>' +
+      '<span class="btn btn-primary">Ver caso completo</span>' +
+    '</div>';
+  return '<a href="caso.html?slug=' + encodeURIComponent(r.slug) + '" class="caso-featured reveal-up"' + bgAttr + '>' + inner + '</a>';
 }
 
 (function () {
-  var tracks = [
-    document.getElementById('bizTrack1'),
-    document.getElementById('bizTrack2'),
-    document.getElementById('bizTrack3')
-  ];
-  if (!tracks[0] || !tracks[1] || !tracks[2]) return;
+  var featuredBox = document.getElementById('casosFeatured');
+  var filtersBox = document.getElementById('casosFilters');
+  var grid = document.getElementById('casosGrid');
+  if (!grid) return;
 
   empaticFetchTipo('negocios').then(function (rows) {
-    if (!rows.length) {
-      tracks.forEach(function (t) { t.closest('.biz-row').style.display = 'none'; });
+    if (!EMPATIC_CASOS_LISTOS || !rows.length) {
+      /* Sin filas en el Sheet todavia (p.ej. mientras Angie reemplaza las
+         de prueba por casos reales): en vez de dejar la seccion vacia o
+         escondida, mostramos un estado "proximamente" profesional que
+         invita a postular, y se reemplaza solo apenas haya filas reales. */
+      if (filtersBox) filtersBox.style.display = 'none';
+      if (grid) grid.style.display = 'none';
+      if (featuredBox) {
+        featuredBox.innerHTML =
+          '<div class="caso-empty-state reveal-up">' +
+            '<span class="eyebrow">Próximamente</span>' +
+            '<h3>Estamos documentando nuestros primeros casos</h3>' +
+            '<p>Muy pronto vas a poder ver aquí a las empresas que ya aplican sostenibilidad como ventaja competitiva, de la mano de EMPATIC.</p>' +
+            '<a href="https://wa.me/51974131951?text=Hola%2C%20quiero%20postular%20a%20la%20Red%20de%20Negocios%20Sostenibles%20de%20EMPATIC." class="btn btn-primary" target="_blank" rel="noopener">¿Tu empresa quiere ser uno de nuestros primeros casos?</a>' +
+          '</div>';
+        empaticActivateScrollEffects(featuredBox);
+      }
       return;
     }
-    var groups = [[], [], []];
-    rows.forEach(function (r, i) { groups[i % 3].push(r); });
-    groups.forEach(function (group, idx) {
-      var track = tracks[idx];
-      if (!group.length) {
-        track.closest('.biz-row').style.display = 'none';
-        return;
+
+    if (featuredBox) {
+      featuredBox.innerHTML = empaticCasoFeaturedHtml(rows[0]);
+      empaticApplyBgUrls(featuredBox);
+    }
+
+    grid.innerHTML = rows.map(empaticCasoCardHtml).join('');
+    empaticApplyBgUrls(grid);
+    empaticActivateScrollEffects(featuredBox || document);
+    empaticActivateScrollEffects(grid);
+
+    if (filtersBox) {
+      var sectores = [];
+      rows.forEach(function (r) {
+        if (r.sector && sectores.indexOf(r.sector) === -1) sectores.push(r.sector);
+      });
+      if (sectores.length > 1) {
+        var chipsHtml = '<button type="button" class="caso-filter-chip is-active" data-sector-filter="todos">Todos</button>' +
+          sectores.map(function (s) {
+            return '<button type="button" class="caso-filter-chip" data-sector-filter="' + empaticEscapeHtml(s) + '">' + empaticEscapeHtml(s) + '</button>';
+          }).join('');
+        filtersBox.innerHTML = chipsHtml;
+        filtersBox.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-sector-filter]');
+          if (!btn) return;
+          Array.prototype.forEach.call(filtersBox.querySelectorAll('.caso-filter-chip'), function (c) {
+            c.classList.remove('is-active');
+          });
+          btn.classList.add('is-active');
+          var sector = btn.getAttribute('data-sector-filter');
+          Array.prototype.forEach.call(grid.querySelectorAll('.caso-card'), function (card) {
+            var match = sector === 'todos' || card.getAttribute('data-sector') === sector;
+            card.style.display = match ? '' : 'none';
+          });
+        });
       }
-      var visible = group.map(function (r) { return empaticBizCardHtml(r, false); }).join('');
-      var duplicate = group.map(function (r) { return empaticBizCardHtml(r, true); }).join('');
-      track.innerHTML = visible + duplicate;
-      empaticApplyBgUrls(track);
-    });
+    }
   }).catch(function (err) {
-    console.error('No se pudieron cargar los negocios:', err);
+    console.error('No se pudieron cargar los casos de éxito:', err);
   }).finally(function () {
     empaticHideLoadingOverlay();
   });
@@ -1457,6 +1596,10 @@ function empaticBarSplitHtml(str) {
 })();
 
 /* ---------- Pagina de detalle: Curso (EMPATIC Academy) ---------- */
+/* Todo el contenido (incluido el texto largo tipo folleto) ya vive en el
+   Sheet "EMPATIC - Cursos"/"EMPATIC - Programas", asi que esta pagina
+   depende por completo del fetch: por eso el overlay de carga se mantiene
+   hasta que termina. */
 (function () {
   var container = document.getElementById('cursoDetalle');
   if (!container) return;
@@ -1474,17 +1617,20 @@ function empaticBarSplitHtml(str) {
     }
     var programaId = String(r.programa || '').toLowerCase();
     var programaRow = programas.filter(function (p) { return String(p.id || '').toLowerCase() === programaId; })[0] || {};
-    var detalle = EMPATIC_CURSO_DETAIL[r.slug] || {};
-    var programaDetalle = EMPATIC_PROGRAMA_DETAIL[programaId] || {};
 
     document.title = r.titulo + ' | EMPATIC Academy';
     document.getElementById('detEyebrow').textContent = programaId.toUpperCase() + (programaRow.nombre ? ' · ' + programaRow.nombre : ' · EMPATIC Academy');
     document.getElementById('detTitulo').textContent = r.titulo;
-    document.getElementById('detDescripcion').textContent = detalle.objetivo || r.descripcion || '';
+    document.getElementById('detDescripcion').textContent = r.objetivo || '';
 
-    var bannerSrc = EMPATIC_PROGRAMA_BANNERS[programaId];
-    var bgImage = bannerSrc || empaticImageUrl(r.imagen_fondo);
-    if (bgImage) container.style.setProperty('--course-bg-image', 'url(\'' + bgImage + '\')');
+    var bannerSrc = empaticImageUrl(programaRow.imagen_banner, 1920);
+    if (bannerSrc) container.style.setProperty('--course-bg-image', 'url(\'' + bannerSrc + '\')');
+
+    var volverPrograma = document.getElementById('detVolverPrograma');
+    if (volverPrograma) {
+      volverPrograma.href = 'programa.html?id=' + encodeURIComponent(programaId);
+      volverPrograma.textContent = programaRow.nombre ? '← Volver al programa ' + programaRow.nombre : '← Volver al programa';
+    }
 
     var discountBanner = document.getElementById('detDiscountBanner');
     if (discountBanner) {
@@ -1501,13 +1647,25 @@ function empaticBarSplitHtml(str) {
     }
 
     var metaItems = [
-      ['Fechas', detalle.fechasTexto || r.inicio],
+      ['Fechas', r.fechas_texto || r.inicio],
       ['Duración', r.duracion],
       ['Modalidad', r.modalidad]
     ].filter(function (m) { return m[1]; });
     document.getElementById('detMetaRow').innerHTML = metaItems.map(function (m) {
       return '<li><span>' + empaticEscapeHtml(m[0]) + '</span>' + empaticEscapeHtml(m[1]) + '</li>';
     }).join('');
+
+    var aprenderasList = document.getElementById('detAprenderas');
+    if (aprenderasList) {
+      var aprenderas = empaticParseGaleria(r.aprenderas);
+      aprenderasList.innerHTML = aprenderas.map(function (item) {
+        return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>' + empaticEscapeHtml(item) + '</span></li>';
+      }).join('');
+    }
+    var paraQueSirveEl = document.getElementById('detParaQueSirve');
+    if (paraQueSirveEl) paraQueSirveEl.textContent = r.para_que_sirve || '';
+    var dirigidoAEl = document.getElementById('detDirigidoA');
+    if (dirigidoAEl) dirigidoAEl.textContent = programaRow.dirigido_a || '';
 
     var precioEl = document.getElementById('detPrecio');
     if (precioEl) {
@@ -1517,27 +1675,10 @@ function empaticBarSplitHtml(str) {
     var btnMatricula = document.getElementById('detBtnMatricula');
     if (btnMatricula) btnMatricula.href = programaRow.form_link || r.form_link || '#';
     var btnBrochure = document.getElementById('detBtnBrochure');
-    if (btnBrochure) btnBrochure.href = programaDetalle.brochureLink || '#';
-
-    var volverPrograma = document.getElementById('detVolverPrograma');
-    if (volverPrograma) {
-      volverPrograma.href = 'programa.html?id=' + encodeURIComponent(programaId);
-      volverPrograma.textContent = '← Volver al programa' + (programaRow.nombre ? ' ' + programaRow.nombre : '');
-    }
-
-    var aprenderasList = document.getElementById('detAprenderas');
-    if (aprenderasList) {
-      var aprenderas = detalle.aprenderas || [];
-      aprenderasList.innerHTML = aprenderas.map(function (item) {
-        return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>' + empaticEscapeHtml(item) + '</span></li>';
-      }).join('');
-    }
-    var paraQueSirveEl = document.getElementById('detParaQueSirve');
-    if (paraQueSirveEl) paraQueSirveEl.textContent = detalle.paraQueSirve || '';
-    var dirigidoAEl = document.getElementById('detDirigidoA');
-    if (dirigidoAEl) dirigidoAEl.textContent = programaDetalle.dirigidoA || '';
+    if (btnBrochure) btnBrochure.href = programaRow.brochure_link || '#';
   }).catch(function (err) {
     console.error('No se pudo cargar el curso:', err);
+    empaticDetalleNotFound('Curso no encontrado', 'Es posible que este curso ya no esté disponible. Vuelve a EMPATIC Academy para ver los cursos activos.');
   }).finally(function () {
     empaticHideLoadingOverlay();
   });
@@ -1548,6 +1689,7 @@ function empaticBarSplitHtml(str) {
   var container = document.getElementById('programaDetalle');
   if (!container) return;
   var id = (new URLSearchParams(window.location.search).get('id') || '').toLowerCase();
+  var idUpper = id.toUpperCase();
 
   Promise.all([
     empaticFetchTipo('programas'),
@@ -1559,42 +1701,32 @@ function empaticBarSplitHtml(str) {
       empaticDetalleNotFound('Programa no encontrado', 'Es posible que este programa ya no esté disponible. Vuelve a EMPATIC Academy para ver los programas activos.');
       return;
     }
-    var idUpper = String(r.id || '').toUpperCase();
-    var detalle = EMPATIC_PROGRAMA_DETAIL[id] || {};
 
     document.title = idUpper + ' · ' + r.nombre + ' | EMPATIC Academy';
     document.getElementById('detEyebrow').textContent = 'Programa de Especialización · ' + idUpper;
     document.getElementById('detTitulo').textContent = idUpper + ' · ' + r.nombre;
-    document.getElementById('detDescripcion').textContent = detalle.objetivoGeneral || '';
+    document.getElementById('detDescripcion').textContent = r.objetivo_general || '';
 
-    var bannerSrc = EMPATIC_PROGRAMA_BANNERS[id];
+    var bannerSrc = empaticImageUrl(r.imagen_banner, 1920);
     if (bannerSrc) container.style.setProperty('--course-bg-image', 'url(\'' + bannerSrc + '\')');
 
     var aliado = r.aliado ? ' · Aliado: ' + r.aliado : '';
-    var metaItems = [
-      ['Día y horario', r.dia + ' · ' + r.horario + aliado],
-      ['Fechas', detalle.fechasTexto],
-      ['Duración', detalle.duracionTexto],
-      ['Certificación', detalle.certificacion]
-    ].filter(function (m) { return m[1]; });
-    document.getElementById('detMetaRow').innerHTML = metaItems.map(function (m) {
+    var diaHorario = [r.dia, r.horario].filter(Boolean).join(' · ') + aliado;
+    document.getElementById('detMetaRow').innerHTML = [
+      ['Día y horario', diaHorario],
+      ['Fechas', r.fechas_texto],
+      ['Duración', r.duracion_texto],
+      ['Certificación', r.certificacion]
+    ].filter(function (m) { return m[1]; }).map(function (m) {
       return '<li><span>' + empaticEscapeHtml(m[0]) + '</span>' + empaticEscapeHtml(m[1]) + '</li>';
     }).join('');
 
-    var precioEl = document.getElementById('detPrecio');
-    if (precioEl) {
-      precioEl.innerHTML = empaticEscapeHtml(r.precio_contado || '') + ' al contado'
-        + (r.precio_cuotas ? '<small>o ' + empaticEscapeHtml(r.precio_cuotas) + '</small>' : '');
-    }
-
-    var btnMatricula = document.getElementById('detBtnMatricula');
-    if (btnMatricula) btnMatricula.href = r.form_link || '#';
     var btnBrochure = document.getElementById('detBtnBrochure');
-    if (btnBrochure) btnBrochure.href = detalle.brochureLink || '#';
+    if (btnBrochure) btnBrochure.href = r.brochure_link || '#';
 
     var presentacionEl = document.getElementById('detPresentacion');
     if (presentacionEl) {
-      var presentacion = detalle.presentacion || [];
+      var presentacion = empaticParseGaleria(r.presentacion);
       presentacionEl.innerHTML = '<h2>Presentación</h2>' + presentacion.map(function (p) {
         return '<p>' + empaticEscapeHtml(p) + '</p>';
       }).join('');
@@ -1602,22 +1734,31 @@ function empaticBarSplitHtml(str) {
 
     var competenciasList = document.getElementById('detCompetencias');
     if (competenciasList) {
-      var competencias = detalle.competencias || [];
+      var competencias = empaticParseGaleria(r.competencias);
       competenciasList.innerHTML = competencias.map(function (item) {
         return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>' + empaticEscapeHtml(item) + '</span></li>';
       }).join('');
     }
 
     var dirigidoAEl = document.getElementById('detDirigidoA');
-    if (dirigidoAEl) dirigidoAEl.textContent = detalle.dirigidoA || '';
+    if (dirigidoAEl) dirigidoAEl.textContent = r.dirigido_a || '';
 
     var perfilesList = document.getElementById('detPerfiles');
     if (perfilesList) {
-      var perfiles = detalle.perfiles || [];
+      var perfiles = empaticParseGaleria(r.perfiles);
       perfilesList.innerHTML = perfiles.map(function (item) {
         return '<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>' + empaticEscapeHtml(item) + '</span></li>';
       }).join('');
     }
+
+    var precioEl = document.getElementById('detPrecio');
+    if (precioEl && r.precio_contado) {
+      precioEl.innerHTML = empaticEscapeHtml(r.precio_contado) + ' al contado'
+        + (r.precio_cuotas ? '<small>o ' + empaticEscapeHtml(r.precio_cuotas) + '</small>' : '');
+    }
+
+    var btnMatricula = document.getElementById('detBtnMatricula');
+    if (btnMatricula) btnMatricula.href = r.form_link || '#';
 
     var cursosDelPrograma = cursos.filter(function (c) { return String(c.programa || '').toLowerCase() === id; })
       .sort(function (a, b) { return (Number(a.p) || 0) - (Number(b.p) || 0); });
@@ -1632,6 +1773,7 @@ function empaticBarSplitHtml(str) {
     }
   }).catch(function (err) {
     console.error('No se pudo cargar el programa:', err);
+    empaticDetalleNotFound('Programa no encontrado', 'Es posible que este programa ya no esté disponible. Vuelve a EMPATIC Academy para ver los programas activos.');
   }).finally(function () {
     empaticHideLoadingOverlay();
   });
@@ -1663,281 +1805,14 @@ function empaticActivateScrollEffects(root) {
 
 empaticActivateScrollEffects(document);
 
-/* Contenido extendido de cada programa y curso (Contenido_Web_EMPATIC_Academy_Programas_2027.pdf),
-   para las paginas de detalle programa.html / curso.html ("leer mas"). No viene del Sheet porque
-   es texto fijo, largo, que no cambia con la campana o las fechas. */
-var EMPATIC_PROGRAMA_DETAIL = {
-  p1: {
-    presentacion: [
-      'La viabilidad de un proyecto minero, energético o de infraestructura ya no depende solo de su ingeniería: depende de la confianza que construye con las comunidades y el territorio donde opera.',
-      'Este programa forma profesionales capaces de diseñar y gestionar el relacionamiento comunitario de principio a fin: licencia social, mapeo de actores y riesgos, planes de relaciones comunitarias, prevención de conflictos socioambientales, cumplimiento de compromisos y desarrollo económico local.',
-      'Al terminar, tendrás un portafolio de 6 productos aplicados que puedes usar en tu trabajo.'
-    ],
-    objetivoGeneral: 'Diseñar y gestionar estrategias de relacionamiento comunitario que fortalezcan la licencia social de los proyectos, prevengan conflictos y aseguren el cumplimiento de compromisos en el territorio.',
-    competencias: [
-      'Analizar la licencia social y los riesgos sociales de un proyecto.',
-      'Diseñar estrategias de relacionamiento comunitario.',
-      'Prevenir y gestionar conflictos socioambientales con enfoque de diálogo.',
-      'Gestionar compromisos sociales y el desarrollo económico local.'
-    ],
-    dirigidoA: 'Profesionales de ciencias sociales, ingeniería, derecho y carreras afines que trabajan o quieren trabajar en la gestión social de proyectos mineros, energéticos y de infraestructura, en empresas, consultoras, Estado u ONG.',
-    perfiles: [
-      'Profesionales de relaciones comunitarias y gestión social',
-      'Sociólogos, antropólogos y trabajadores sociales',
-      'Supervisores y consultores de proyectos de inversión',
-      'Funcionarios de oficinas de diálogo y gestión social del Estado'
-    ],
-    fechasTexto: 'Del 5 de enero al 22 de junio de 2027',
-    duracionTexto: '6 cursos · 6 meses · 144 horas académicas',
-    formaTrabajo: '4 sesiones en vivo por curso + proyecto aplicativo final en Moodle. Al terminar el programa tendrás un portafolio de 6 productos aplicados a tu trabajo.',
-    certificacion: 'EMPATIC Academy y Colegio de Sociólogos del Perú (144 horas académicas)',
-    brochureLink: '[PEGAR ENLACE BROCHURE P1]'
-  },
-  p2: {
-    presentacion: [
-      'Una obra de infraestructura puede tener financiamiento y expediente técnico, y aun así detenerse por un solo predio sin liberar o por no cumplir lo que exigen el cliente y los financiadores.',
-      'Este programa forma profesionales capaces de conducir la liberación de áreas de principio a fin: marco legal del D. Leg. 1192, saneamiento físico-legal, requerimientos socioambientales del Banco Mundial, BID e IFC, empadronamiento con herramientas digitales, reasentamiento y PACRI, y negociación con la población afectada.',
-      'Al terminar, tendrás un portafolio de 6 productos aplicados que puedes usar en tu trabajo.'
-    ],
-    objetivoGeneral: 'Gestionar la liberación de áreas para proyectos de infraestructura integrando el marco legal predial con los requerimientos socioambientales de clientes y financiadores.',
-    competencias: [
-      'Aplicar el marco legal de adquisición y liberación de predios.',
-      'Diagnosticar y orientar el saneamiento de predios.',
-      'Cumplir los estándares socioambientales de financiadores en reasentamiento y compensación.',
-      'Caracterizar y negociar con la población afectada.'
-    ],
-    dirigidoA: 'Profesionales de derecho, ingeniería, ciencias sociales y carreras afines que trabajan o quieren trabajar en la liberación de áreas de proyectos de infraestructura, en empresas, concesionarias, consultoras o el Estado.',
-    perfiles: [
-      'Abogados y gestores prediales',
-      'Ingenieros civiles, topógrafos y arquitectos',
-      'Sociólogos, antropólogos y trabajadores sociales',
-      'Funcionarios de entidades a cargo de obras'
-    ],
-    fechasTexto: 'Del 6 de enero al 23 de junio de 2027',
-    duracionTexto: '6 cursos · 6 meses · 144 horas académicas',
-    formaTrabajo: '4 sesiones en vivo por curso + proyecto aplicativo final en Moodle. Al terminar el programa tendrás un portafolio de 6 productos aplicados a tu trabajo.',
-    certificacion: 'EMPATIC Academy (144 horas académicas)',
-    brochureLink: '[PEGAR ENLACE BROCHURE P2]'
-  },
-  p3: {
-    presentacion: [
-      'El Fenómeno El Niño y las lluvias intensas golpean cada cierto tiempo a miles de familias en el Perú: viviendas, salud, educación, agua y medios de vida se ven afectados, y el cambio climático aumenta ese riesgo.',
-      'Este programa forma profesionales capaces de gestionar el riesgo de desastres antes, durante y después de una emergencia: escenarios de riesgo, planes de contingencia y alerta temprana, EDAN y empadronamiento, gestión del agua y soluciones basadas en la naturaleza, asistencia humanitaria y reconstrucción resiliente.',
-      'Al terminar, tendrás un portafolio de 6 productos aplicados que puedes usar en tu trabajo.'
-    ],
-    objetivoGeneral: 'Gestionar el riesgo de desastres asociados al cambio climático y al Fenómeno El Niño con planes y herramientas que protejan a las poblaciones vulnerables y aceleren la recuperación.',
-    competencias: [
-      'Analizar escenarios de riesgo ante El Niño y el cambio climático.',
-      'Organizar la preparación y la alerta temprana comunitaria.',
-      'Gestionar la respuesta, la asistencia humanitaria y la focalización.',
-      'Planificar la reconstrucción resiliente.'
-    ],
-    dirigidoA: 'Profesionales de ciencias sociales, ingeniería, salud y carreras afines que trabajan o quieren trabajar en gestión del riesgo, cambio climático, respuesta a emergencias y reconstrucción.',
-    perfiles: [
-      'Profesionales de gestión del riesgo de desastres y defensa civil',
-      'Sociólogos, antropólogos y trabajadores sociales',
-      'Ingenieros ambientales, civiles y geógrafos',
-      'Funcionarios de gobiernos locales, programas sociales y ONG'
-    ],
-    fechasTexto: 'Del 7 de enero al 24 de junio de 2027',
-    duracionTexto: '6 cursos · 6 meses · 144 horas académicas',
-    formaTrabajo: '4 sesiones en vivo por curso + proyecto aplicativo final en Moodle. Al terminar el programa tendrás un portafolio de 6 productos aplicados a tu trabajo.',
-    certificacion: 'EMPATIC Academy y Colegio de Sociólogos del Perú (144 horas académicas)',
-    brochureLink: '[PEGAR ENLACE BROCHURE P3]'
-  },
-  p4: {
-    presentacion: [
-      'Las mineras, energéticas, constructoras y agroexportadoras ya exigen a sus proveedores criterios ASG: huella de carbono, cumplimiento legal, políticas y evidencias. Quien no cumple, no se homologa y pierde contratos.',
-      'Este programa forma profesionales capaces de llevar a una empresa proveedora al cumplimiento ASG: diagnóstico de brechas, huella de carbono e hídrica con estándares ISO, ecoeficiencia con ahorro en soles, matriz de cumplimiento legal y homologación con tableros digitales.',
-      'Al terminar, tendrás un portafolio de 6 productos aplicados que puedes usar en tu trabajo.'
-    ],
-    objetivoGeneral: 'Llevar a una empresa proveedora al cumplimiento de criterios ASG que exigen sus clientes, bancos e inversionistas, con herramientas medibles y rentables.',
-    competencias: [
-      'Evaluar el desempeño ASG de una empresa y priorizar brechas.',
-      'Medir y gestionar la huella de carbono e hídrica.',
-      'Gestionar el cumplimiento legal ambiental, social y de SST.',
-      'Preparar a la empresa para la homologación de proveedores.'
-    ],
-    dirigidoA: 'Profesionales que trabajan o quieren trabajar en sostenibilidad, medio ambiente, SST o gestión de empresas proveedoras y contratistas de minería, energía, construcción y agroexportación.',
-    perfiles: [
-      'Jefes de SSOMA, calidad y sostenibilidad',
-      'Ingenieros ambientales e industriales',
-      'Administradores, contadores y economistas',
-      'Gerentes y dueños de empresas proveedoras y contratistas'
-    ],
-    fechasTexto: 'Del 9 de enero al 26 de junio de 2027',
-    duracionTexto: '6 cursos · 6 meses · 144 horas académicas',
-    formaTrabajo: '4 sesiones en vivo por curso + proyecto aplicativo final en Moodle. Al terminar el programa tendrás un portafolio de 6 productos aplicados a tu trabajo.',
-    certificacion: 'EMPATIC Academy (144 horas académicas)',
-    brochureLink: '[PEGAR ENLACE BROCHURE P4]'
-  }
-};
-
-var EMPATIC_CURSO_DETAIL = {
-  'licencia-social-para-operar-estrategia-gobernanza-y-gestion': {
-    objetivo: 'Comprender qué sostiene la licencia social de un proyecto y cómo fortalecerla y medirla en el territorio.',
-    aprenderas: ['Qué es la licencia social y qué la fortalece o la debilita', 'Cómo leer la gobernanza de un territorio y sus actores clave', 'Cómo medir la licencia social con indicadores'],
-    paraQueSirve: 'Para anticipar riesgos sociales y sostener la relación de un proyecto con su entorno.',
-    fechasTexto: 'Martes 5 de enero, 12 de enero, 19 de enero, 26 de enero de 2027'
-  },
-  'mapeo-de-actores-y-gestion-de-riesgos-sociales-en-proyectos': {
-    objetivo: 'Desarrollar capacidades para identificar actores y anticipar riesgos sociales en proyectos de inversión.',
-    aprenderas: ['Cómo identificar y caracterizar a los actores de un proyecto', 'Cómo analizar su poder, interés e influencia', 'Cómo valorar y priorizar riesgos sociales'],
-    paraQueSirve: 'Para tomar decisiones informadas antes y durante la ejecución de un proyecto.',
-    fechasTexto: 'Martes 2 de febrero, 9 de febrero, 16 de febrero, 23 de febrero de 2027'
-  },
-  'diseno-y-gestion-de-planes-de-relaciones-comunitarias-en-pro': {
-    objetivo: 'Desarrollar capacidades para diseñar y gestionar el relacionamiento comunitario de proyectos extractivos y de infraestructura.',
-    aprenderas: ['Qué exige la normativa y los estándares en relaciones comunitarias', 'Cómo pasar del diagnóstico social a programas concretos', 'Cómo planificar, presupuestar y medir un plan de relaciones comunitarias'],
-    paraQueSirve: 'Para diseñar y gestionar el relacionamiento comunitario de proyectos extractivos y de infraestructura.',
-    fechasTexto: 'Martes 2 de marzo, 9 de marzo, 16 de marzo, 23 de marzo de 2027'
-  },
-  'gestion-y-prevencion-de-conflictos-socioambientales-dialogo': {
-    objetivo: 'Fortalecer capacidades para prevenir, analizar y gestionar conflictos socioambientales con enfoque de diálogo.',
-    aprenderas: ['Cómo se originan y escalan los conflictos socioambientales en el Perú', 'Cómo prevenirlos con alerta temprana', 'Técnicas de diálogo, negociación y mediación'],
-    paraQueSirve: 'Para prevenir y gestionar conflictos con enfoque de diálogo.',
-    fechasTexto: 'Martes 6 de abril, 13 de abril, 20 de abril, 27 de abril de 2027'
-  },
-  'gestion-de-compromisos-sociales-cumplimiento-y-evaluacion-de': {
-    objetivo: 'Fortalecer la gestión de los compromisos sociales y la evaluación de impactos socioambientales con evidencia.',
-    aprenderas: ['De dónde nacen los compromisos sociales y cómo registrarlos', 'Cómo evaluar impactos socioambientales', 'Cómo demostrar el cumplimiento con evidencias'],
-    paraQueSirve: 'Para responder ante clientes, autoridades y comunidades con evidencia de cumplimiento.',
-    fechasTexto: 'Martes 4 de mayo, 11 de mayo, 18 de mayo, 25 de mayo de 2027'
-  },
-  'desarrollo-economico-local-gestion-de-empleo-y-cadenas-de-pr': {
-    objetivo: 'Comprender cómo promover el empleo y los proveedores locales bajo los estándares que exigen las empresas.',
-    aprenderas: ['Cómo funcionan el empleo y las compras locales en proyectos', 'Qué estándares exigen las empresas a sus programas locales', 'Cómo diseñar y medir un programa de desarrollo económico local'],
-    paraQueSirve: 'Para generar valor en el territorio y cumplir lo que piden las empresas mandantes.',
-    fechasTexto: 'Martes 1 de junio, 8 de junio, 15 de junio, 22 de junio de 2027'
-  },
-  'adquisicion-y-liberacion-de-predios-para-obras-de-infraestru': {
-    objetivo: 'Conocer el marco legal y el procedimiento de adquisición y liberación de predios para obras de infraestructura.',
-    aprenderas: ['El marco legal de adquisición y liberación de predios', 'El procedimiento de trato directo y sus plazos', 'El rol de cada entidad en el proceso'],
-    paraQueSirve: 'Para conducir la liberación de áreas de un proyecto sin retrasos.',
-    fechasTexto: 'Miércoles 6 de enero, 13 de enero, 20 de enero, 27 de enero de 2027'
-  },
-  'saneamiento-fisico-legal-de-predios-diagnostico-tecnico-lega': {
-    objetivo: 'Desarrollar capacidades para diagnosticar la situación física y legal de predios y orientar su saneamiento.',
-    aprenderas: ['Cómo diagnosticar la situación física y legal de un predio', 'Cómo leer títulos y antecedentes registrales', 'Rutas de saneamiento según cada caso'],
-    paraQueSirve: 'Para resolver contingencias prediales antes de que detengan una obra.',
-    fechasTexto: 'Miércoles 3 de febrero, 10 de febrero, 17 de febrero, 24 de febrero de 2027'
-  },
-  'requerimientos-socioambientales-en-la-liberacion-de-areas-ex': {
-    objetivo: 'Comprender los requerimientos socioambientales que exigen clientes y financiadores en la liberación de áreas.',
-    aprenderas: ['Qué exigen el cliente y los contratos en la liberación de áreas', 'Los estándares socioambientales del Banco Mundial, BID e IFC', 'Cómo verificar el cumplimiento de esos requisitos'],
-    paraQueSirve: 'Para cumplir lo que exigen financiadores y clientes en proyectos de infraestructura.',
-    fechasTexto: 'Miércoles 3 de marzo, 10 de marzo, 17 de marzo, 24 de marzo de 2027'
-  },
-  'empadronamiento-y-diagnostico-socioeconomico-de-poblacion-af': {
-    objetivo: 'Desarrollar capacidades para caracterizar a la población afectada por un proyecto con herramientas digitales.',
-    aprenderas: ['Tipos de afectación y derechos de la población', 'Cómo diseñar y aplicar un empadronamiento con herramientas digitales', 'Cómo analizar y presentar el diagnóstico socioeconómico'],
-    paraQueSirve: 'Para contar con información confiable sobre la población afectada.',
-    fechasTexto: 'Miércoles 7 de abril, 14 de abril, 21 de abril, 28 de abril de 2027'
-  },
-  'reasentamiento-involuntario-y-pacri-planes-de-compensacion-b': {
-    objetivo: 'Comprender los principios y estándares internacionales del reasentamiento involuntario y la compensación.',
-    aprenderas: ['Principios y estándares del reasentamiento involuntario', 'Elegibilidad y compensaciones', 'Cómo restablecer los medios de vida de las familias'],
-    paraQueSirve: 'Para gestionar reasentamientos que cumplan estándares internacionales.',
-    fechasTexto: 'Miércoles 5 de mayo, 12 de mayo, 19 de mayo, 26 de mayo de 2027'
-  },
-  'negociacion-trato-directo-y-gestion-de-acuerdos-con-poblacio': {
-    objetivo: 'Fortalecer capacidades de negociación con población afectada con enfoque social.',
-    aprenderas: ['Cómo negociar con población afectada con enfoque social', 'Cómo conducir el trato directo y cerrar acuerdos', 'Cómo manejar casos complejos'],
-    paraQueSirve: 'Para lograr acuerdos sostenibles y evitar conflictos en la liberación de áreas.',
-    fechasTexto: 'Miércoles 2 de junio, 9 de junio, 16 de junio, 23 de junio de 2027'
-  },
-  'gestion-del-riesgo-de-desastres-ante-el-fenomeno-el-nino-pre': {
-    objetivo: 'Comprender el Fenómeno El Niño, sus escenarios de riesgo y sus impactos socioambientales en el territorio.',
-    aprenderas: ['Cómo funciona el Fenómeno El Niño y cómo leer los comunicados oficiales', 'Los procesos de la gestión del riesgo de desastres', 'Los impactos socioambientales en poblaciones vulnerables'],
-    paraQueSirve: 'Para anticipar escenarios de riesgo en un territorio.',
-    fechasTexto: 'Jueves 7 de enero, 14 de enero, 21 de enero, 28 de enero de 2027'
-  },
-  'planes-de-contingencia-y-sistemas-de-alerta-temprana-con-enf': {
-    objetivo: 'Fortalecer la preparación de organizaciones y comunidades frente a emergencias con enfoque comunitario.',
-    aprenderas: ['Qué debe tener un plan de contingencia', 'Cómo funcionan los sistemas de alerta temprana comunitarios', 'Cómo organizar roles, comunicaciones y simulacros'],
-    paraQueSirve: 'Para preparar a una organización o comunidad antes de una emergencia.',
-    fechasTexto: 'Jueves 4 de febrero, 11 de febrero, 18 de febrero, 25 de febrero de 2027'
-  },
-  'evaluacion-de-danos-y-analisis-de-necesidades-edan-y-empadro': {
-    objetivo: 'Desarrollar capacidades para evaluar daños y necesidades y registrar a la población afectada.',
-    aprenderas: ['La metodología de evaluación de daños y análisis de necesidades', 'Cómo registrar y empadronar a la población afectada', 'Herramientas digitales para el trabajo en campo'],
-    paraQueSirve: 'Para priorizar la ayuda con información rápida y confiable.',
-    fechasTexto: 'Jueves 4 de marzo, 11 de marzo, 18 de marzo, 1 de abril de 2027'
-  },
-  'gestion-integral-del-agua-y-soluciones-basadas-en-la-natural': {
-    objetivo: 'Comprender cómo la gestión del agua y las soluciones basadas en la naturaleza reducen el riesgo de desastres.',
-    aprenderas: ['La relación entre agua, cuencas y riesgo de desastres', 'La gestión integral de recursos hídricos', 'Las soluciones basadas en la naturaleza'],
-    paraQueSirve: 'Para proponer medidas de reducción del riesgo que cuiden el agua y el territorio.',
-    fechasTexto: 'Jueves 8 de abril, 15 de abril, 22 de abril, 29 de abril de 2027'
-  },
-  'gestion-de-la-asistencia-humanitaria-programas-sociales-y-fo': {
-    objetivo: 'Fortalecer la gestión de la asistencia humanitaria y la focalización de apoyos con enfoque de derechos.',
-    aprenderas: ['Principios y estándares de la asistencia humanitaria', 'Cómo operan los programas sociales en emergencias', 'Criterios de focalización'],
-    paraQueSirve: 'Para organizar la ayuda de forma ordenada y con enfoque de derechos.',
-    fechasTexto: 'Jueves 6 de mayo, 13 de mayo, 20 de mayo, 27 de mayo de 2027'
-  },
-  'reconstruccion-resiliente-post-desastre-y-recuperacion-de-me': {
-    objetivo: 'Comprender los enfoques de reconstrucción resiliente y recuperación de medios de vida.',
-    aprenderas: ['Enfoques de reconstrucción resiliente', 'Cómo recuperar los medios de vida', 'Financiamiento y articulación público-privada'],
-    paraQueSirve: 'Para planificar la recuperación después de un desastre.',
-    fechasTexto: 'Jueves 3 de junio, 10 de junio, 17 de junio, 24 de junio de 2027'
-  },
-  'diagnostico-asg-y-analisis-de-brechas-bajo-los-estandares-de': {
-    objetivo: 'Comprender los criterios ASG que exigen clientes, bancos e inversionistas y cómo evaluar el desempeño de una empresa.',
-    aprenderas: ['Qué criterios ASG piden clientes, bancos e inversionistas', 'Cómo diagnosticar el desempeño ASG de una empresa', 'Cómo identificar y priorizar brechas'],
-    paraQueSirve: 'Para saber qué le falta a una empresa para cumplir y cómo cerrarlo.',
-    fechasTexto: 'Sábados 9 de enero, 16 de enero, 23 de enero, 30 de enero de 2027'
-  },
-  'huella-de-carbono-organizacional-medicion-reduccion-y-recono': {
-    objetivo: 'Desarrollar capacidades para medir, reducir y reportar la huella de carbono de una organización.',
-    aprenderas: ['Conceptos y alcances de la huella de carbono', 'Cómo recolectar datos y calcular emisiones', 'Cómo reducirla y registrarla en Huella de Carbono Perú'],
-    paraQueSirve: 'Para medir y gestionar las emisiones de una organización.',
-    fechasTexto: 'Sábados 6 de febrero, 13 de febrero, 20 de febrero, 27 de febrero de 2027'
-  },
-  'huella-hidrica-y-gestion-eficiente-del-agua-en-la-empresa-is': {
-    objetivo: 'Desarrollar capacidades para medir la huella hídrica y gestionar el agua de forma eficiente en la empresa.',
-    aprenderas: ['Qué es la huella hídrica y cómo se mide', 'Cómo analizar el uso de agua en la empresa', 'Medidas de eficiencia y reúso'],
-    paraQueSirve: 'Para reducir el consumo y el riesgo hídrico de una empresa.',
-    fechasTexto: 'Sábados 6 de marzo, 13 de marzo, 20 de marzo, 27 de marzo de 2027'
-  },
-  'economia-circular-ecoeficiencia-y-gestion-de-residuos-ahorro': {
-    objetivo: 'Comprender cómo la economía circular y la ecoeficiencia reducen costos y mejoran el desempeño ambiental.',
-    aprenderas: ['Conceptos de economía circular y ecoeficiencia', 'Obligaciones en la gestión de residuos', 'Cómo calcular ahorros en energía, agua y materiales'],
-    paraQueSirve: 'Para reducir costos y mejorar el desempeño ambiental de la empresa.',
-    fechasTexto: 'Sábados 3 de abril, 10 de abril, 17 de abril, 24 de abril de 2027'
-  },
-  'cumplimiento-legal-ambiental-social-y-sst-matriz-de-requisit': {
-    objetivo: 'Fortalecer la gestión del cumplimiento legal ambiental, social y de SST en empresas proveedoras.',
-    aprenderas: ['Requisitos legales ambientales, sociales y de SST', 'Cómo organizar obligaciones y evidencias', 'Cómo mantener el cumplimiento al día'],
-    paraQueSirve: 'Para que la empresa esté preparada ante auditorías, clientes y autoridades.',
-    fechasTexto: 'Sábados 8 de mayo, 15 de mayo, 22 de mayo, 29 de mayo de 2027'
-  },
-  'homologacion-de-proveedores-y-auditorias-asg-politicas-evide': {
-    objetivo: 'Preparar a las empresas proveedoras para los procesos de homologación y auditorías ASG de sus clientes.',
-    aprenderas: ['Cómo funcionan los procesos de homologación de proveedores', 'Qué políticas y evidencias se revisan', 'Cómo prepararse para la auditoría'],
-    paraQueSirve: 'Para que una empresa proveedora apruebe la homologación de sus clientes.',
-    fechasTexto: 'Sábados 5 de junio, 12 de junio, 19 de junio, 26 de junio de 2027'
-  }
-};
-
-/* Comun a todos los cursos (ver pagina 1 del PDF): dirigido a = el mismo del programa al que pertenece. */
-
-var EMPATIC_PROGRAMA_BANNERS = {
-  p1: 'images/programa-p1-social.jpg',
-  p2: 'images/programa-p2-predial.jpg',
-  p3: 'images/programa-p3-riesgo.jpg',
-  p4: 'images/programa-p4-asg.jpg'
-};
-
 function empaticProgramaCardHtml(r) {
   var aliado = r.aliado ? ' · Aliado: ' + empaticEscapeHtml(r.aliado) : '';
   var idUpper = String(r.id || '').toUpperCase();
-  var banner = EMPATIC_PROGRAMA_BANNERS[String(r.id || '').toLowerCase()];
+  var banner = empaticImageUrl(r.imagen_banner, 1920);
   var imgTag = banner
-    ? '<img class="academy-feature-img" src="' + banner + '" alt="' + empaticEscapeHtml(idUpper) + ' · ' + empaticEscapeHtml(r.nombre) + '" loading="lazy">'
+    ? '<img class="academy-feature-img" src="' + empaticEscapeHtml(banner) + '" alt="' + empaticEscapeHtml(idUpper) + ' · ' + empaticEscapeHtml(r.nombre) + '" loading="lazy">'
     : '<div class="academy-feature-img academy-feature-img--fallback" aria-hidden="true"></div>';
-  var detalle = EMPATIC_PROGRAMA_DETAIL[String(r.id || '').toLowerCase()] || {};
-  var resumen = detalle.objetivoGeneral ? '<p class="academy-course-meta">' + empaticEscapeHtml(detalle.objetivoGeneral) + '</p>' : '';
+  var resumen = r.objetivo_general ? '<p class="academy-course-meta">' + empaticEscapeHtml(r.objetivo_general) + '</p>' : '';
   return (
     '<div class="academy-feature reveal-up" id="programa-' + empaticEscapeHtml(r.id) + '">' +
       imgTag +
@@ -1986,25 +1861,11 @@ function empaticCursoAcademyCardHtml(r) {
   );
 }
 
-var EMPATIC_WORKSHOP_BANNERS = [
-  { match: /ni[nñ]o/i, src: 'images/workshop-1-riesgo-nino.jpg' },
-  { match: /asg|homologaci[oó]n|proveedor/i, src: 'images/workshop-2-asg-proveedores.jpg' },
-  { match: /derechos humanos|debida diligencia/i, src: 'images/workshop-3-derechos-humanos.jpg' }
-];
-
-function empaticWorkshopBannerFor(titulo) {
-  var t = String(titulo || '');
-  for (var i = 0; i < EMPATIC_WORKSHOP_BANNERS.length; i++) {
-    if (EMPATIC_WORKSHOP_BANNERS[i].match.test(t)) return EMPATIC_WORKSHOP_BANNERS[i].src;
-  }
-  return null;
-}
-
 function empaticWorkshopCardHtml(r) {
   var waHref = 'https://wa.me/51974131951?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
-  var banner = empaticWorkshopBannerFor(r.titulo);
+  var banner = empaticImageUrl(r.imagen_banner, 1920);
   var imgTag = banner
-    ? '<img class="academy-feature-img" src="' + banner + '" alt="' + empaticEscapeHtml(r.titulo) + '" loading="lazy">'
+    ? '<img class="academy-feature-img" src="' + empaticEscapeHtml(banner) + '" alt="' + empaticEscapeHtml(r.titulo) + '" loading="lazy">'
     : '<div class="academy-feature-img academy-feature-img--fallback" aria-hidden="true"></div>';
   return (
     '<div class="academy-feature reveal-up">' +
