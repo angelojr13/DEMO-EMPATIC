@@ -58,6 +58,11 @@ document.querySelectorAll('.faq-question').forEach((btn) => {
 document.querySelectorAll('form[data-form-tipo]').forEach((form) => {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    const captchaEl = form.querySelector('.g-recaptcha');
+    if (captchaEl && (typeof grecaptcha === 'undefined' || !grecaptcha.getResponse().trim())) {
+      alert('Por favor marca la casilla "No soy un robot" antes de enviar.');
+      return;
+    }
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalLabel = submitBtn ? submitBtn.textContent : '';
     if (submitBtn) {
@@ -76,6 +81,7 @@ document.querySelectorAll('form[data-form-tipo]').forEach((form) => {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
         }
+        if (captchaEl && typeof grecaptcha !== 'undefined') grecaptcha.reset();
         alert('Hubo un problema al enviar tu información. Intenta de nuevo o escríbenos por WhatsApp.');
       });
   });
