@@ -39,7 +39,7 @@
 
   --container: 1180px;
   --container-narrow: 760px;
-  --section-pad: clamp(64px, 9vw, 112px);
+  --section-pad: 96px;
   --section-pad-sm: clamp(40px, 6vw, 64px);
 
   --shadow-sm: 0 1px 2px rgba(16, 48, 46, 0.06);
@@ -195,6 +195,15 @@ section {
 .section-pad-sm {
   padding: var(--section-pad-sm) 0;
 }
+.section > .container > *:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 64px 0;
+  }
+}
 /* Las tarjetas de Programas/Cursos/Workshops son full-bleed (se salen del
    container) y ya traen su propio borde/fondo oscuro; con el padding normal
    de .section queda un bloque crema vacio enorme antes de la siguiente
@@ -207,9 +216,9 @@ section {
   padding-bottom: 48px;
 }
 
-.section-light { background: var(--bg-light); color: var(--ink); }
-.section-tint  { background: rgba(2, 161, 161, 0.06); color: var(--ink); }
-.section-dark  { background: var(--dark-teal); color: var(--text-on-dark); }
+.section-light { background: var(--bg-light); color: var(--ink); border-top: 1px solid var(--line); }
+.section-tint  { background: rgba(2, 161, 161, 0.06); color: var(--ink); border-top: 1px solid var(--line); }
+.section-dark  { background: var(--dark-teal); color: var(--text-on-dark); border-top: 1px solid rgba(246, 236, 215, 0.12); }
 
 .section-dark h1, .section-dark h2, .section-dark h3, .section-dark h4 {
   color: var(--white);
@@ -623,6 +632,13 @@ section {
 }
 .card.academy-program-card:hover {
   border-color: rgba(246, 236, 215, 0.22);
+}
+.section-light .card.academy-program-card {
+  border-color: var(--line);
+  box-shadow: var(--shadow-md);
+}
+.section-light .card.academy-program-card:hover {
+  border-color: rgba(2, 161, 161, 0.35);
 }
 /* Acento de color a la izquierda del texto, alternando teal/amarillo como
    el resto de tarjetas de Academy, para que cada programa se distinga
@@ -1264,7 +1280,7 @@ section {
 .page-header--soluciones  { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-field.jpg") center/cover no-repeat; }
 .page-header--contacto    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-contacto.jpg") center/cover no-repeat; }
 .page-header--negocios    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-wide.jpg") center/cover no-repeat; }
-.page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-negocios-sostenibles.jpg") center/cover no-repeat; }
+.page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-negocios-sostenibles.jpg") center 20%/cover no-repeat; }
 .page-header--novedades   { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/handshake.jpg") center/cover no-repeat; }
 
 /* Acciones Empáticas: cada diapositiva puede traer su propio fondo
@@ -1568,6 +1584,18 @@ section {
   background: rgba(246, 236, 215, 0.08);
 }
 
+.page-header--light .eyebrow { color: var(--teal); }
+.page-header--light h1 { color: var(--ink); }
+.page-header--light p { color: var(--ink-soft); }
+.page-header--light .btn-outline {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.page-header--light .btn-outline:hover {
+  border-color: var(--teal-deep);
+  background: rgba(2, 161, 161, 0.08);
+}
+
 /* ============================================
    HOME HERO
    ============================================ */
@@ -1827,6 +1855,10 @@ section {
   margin-bottom: 16px;
 }
 
+.section-dark.about-teaser p {
+  color: var(--text-on-dark);
+}
+
 .mv-mini {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1968,6 +2000,9 @@ section {
   text-transform: uppercase;
   vertical-align: middle;
 }
+
+.vm-note { color: var(--ink-soft); }
+.section-dark .vm-note { color: var(--text-on-dark); }
 
 .vm-meta {
   width: 100%;
@@ -2262,6 +2297,10 @@ section {
   color: var(--ink);
 }
 
+.section-dark .report-facts li { color: var(--text-on-dark); }
+.section-dark .report-facts li::before { background: var(--yellow); }
+.section-dark .report-facts strong { color: var(--white); }
+
 .report-visual {
   background:
     linear-gradient(135deg, rgba(28,74,61,0.5) 0%, rgba(13,59,64,0.3) 55%, rgba(10,44,47,0.55) 100%),
@@ -2544,7 +2583,7 @@ section {
 .sol-grid {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 84px;
   max-width: 1220px;
   margin: 0 auto;
 }
@@ -2553,7 +2592,7 @@ section {
   display: flex;
   align-items: center;
   gap: 37px;
-  padding: 0 0 37px;
+  padding: 0 0 72px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -2594,17 +2633,18 @@ section {
 .sol-card-body > p {
   color: var(--ink-soft);
   font-size: 0.96rem;
-  line-height: 1.35;
-  margin-bottom: 9px;
+  line-height: 1.65;
+  margin-bottom: 16px;
 }
 
 .sol-card-body .sol-feature-list {
-  gap: 7px 21px;
+  grid-template-columns: 1fr;
+  gap: 14px 21px;
 }
 
 .sol-card-body .sol-feature-list li {
   font-size: 0.96rem;
-  line-height: 1.3;
+  line-height: 1.6;
   padding-left: 15px;
 }
 
@@ -2686,6 +2726,13 @@ section {
   color: var(--ink);
   font-weight: 600;
 }
+
+.section-dark .sol-kicker { color: var(--white); }
+.section-dark .sol-num { background: rgba(246, 236, 215, 0.1); color: var(--yellow); }
+.section-dark .sol-card-body > p { color: var(--text-on-dark); }
+.section-dark .sol-feature-list li { color: var(--text-on-dark); }
+.section-dark .sol-feature-list li strong { color: var(--white); }
+.section-dark .sol-feature-list li::before { background: var(--yellow); }
 
 @media (max-width: 860px) {
   .sol-card,
@@ -4013,6 +4060,39 @@ section {
   100% { transform: scale(3.2); opacity: 0; }
 }
 
+.section-light .peru-map-copy h2 { color: var(--ink); }
+.section-light .peru-map-copy p { color: var(--ink-soft); }
+.section-light .peru-stat-highlight { color: var(--gold-deep); }
+.section-light .peru-map-hint { color: var(--teal-deep); }
+.section-light .peru-detail.has-content {
+  background: rgba(2, 161, 161, 0.06);
+  border-color: var(--line);
+}
+.section-light .peru-detail-region { color: var(--ink); }
+.section-light .peru-detail-share { color: var(--ink-soft); }
+.section-light .peru-detail-bar { background: rgba(16, 48, 46, 0.08); }
+.section-light .peru-detail-legend li { color: var(--ink-soft); }
+.section-light .peru-detail-legend b { color: var(--ink); }
+.section-light .peru-detail-dot { box-shadow: 0 0 0 1px rgba(16, 48, 46, 0.15); }
+.section-light .peru-map-visual .peru-lake { fill: rgba(16, 48, 46, 0.06); }
+.section-light .peru-map-visual .peru-region {
+  fill: rgba(2, 161, 161, 0.08);
+  stroke: rgba(16, 48, 46, 0.18);
+}
+.section-light .peru-map-visual .peru-region:hover {
+  fill: rgba(240, 173, 0, 0.35);
+  stroke: var(--gold-deep);
+}
+.section-light .peru-map-visual .peru-region-active {
+  fill: rgba(2, 161, 161, 0.45);
+  stroke: var(--teal-deep);
+}
+.section-light .peru-map-visual .peru-region-active:hover,
+.section-light .peru-map-visual .peru-region.peru-region-hover {
+  fill: rgba(240, 173, 0, 0.6);
+  stroke: var(--gold-deep);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .peru-map-visual .peru-point-pulse { animation: none; opacity: 0; }
 }
@@ -4166,6 +4246,7 @@ section {
   background: var(--dark-teal);
   padding-top: 64px;
   color: var(--text-on-dark);
+  border-top: 1px solid rgba(246, 236, 215, 0.12);
 }
 
 .footer-grid {
@@ -4235,6 +4316,11 @@ section {
   gap: 10px;
 }
 
+.footer-col li {
+  font-size: 0.9rem;
+  color: var(--text-on-dark);
+}
+
 .footer-col a {
   font-size: 0.9rem;
   color: var(--text-on-dark);
@@ -4260,6 +4346,10 @@ section {
   margin-top: 8px;
 }
 
+.footer-legal {
+  text-align: center;
+}
+
 .footer-legal a {
   color: var(--text-on-dark-faint);
 }
@@ -4272,9 +4362,13 @@ section {
   display: inline-flex;
   margin-top: 18px;
   background: var(--yellow);
-  color: var(--dark-teal);
   font-size: 0.85rem;
   padding: 11px 20px;
+}
+
+.footer-col a.footer-cta,
+.footer-col a.footer-cta:hover {
+  color: var(--dark-teal);
 }
 
 .footer-cta:hover {
@@ -5194,9 +5288,9 @@ section {
 
 /* ---------- Barra de acceso al aula virtual (Empatic Academy) ---------- */
 .academy-access-bar {
-  background: var(--dark-teal);
-  border-top: 1px solid rgba(246, 236, 215, 0.1);
-  border-bottom: 1px solid rgba(246, 236, 215, 0.1);
+  background: rgba(2, 161, 161, 0.14);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .academy-access-bar-inner {
@@ -5234,13 +5328,13 @@ section {
 
 .academy-access-text strong {
   display: block;
-  color: var(--white);
+  color: var(--ink);
   font-size: 1rem;
   margin-bottom: 2px;
 }
 
 .academy-access-text span {
-  color: var(--text-on-dark);
+  color: var(--ink-soft);
   font-size: 0.88rem;
 }
 
@@ -5249,7 +5343,7 @@ section {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  color: var(--yellow);
+  color: var(--teal-deep);
   font-weight: 700;
   font-size: 0.92rem;
   white-space: nowrap;
@@ -5258,7 +5352,7 @@ section {
 }
 
 .academy-access-link:hover {
-  border-color: var(--yellow);
+  border-color: var(--teal-deep);
 }
 
 @media (max-width: 640px) {
