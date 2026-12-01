@@ -1337,7 +1337,7 @@ section {
 .page-header--contacto    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-contacto.jpg") center/cover no-repeat; }
 .page-header--negocios    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-wide.jpg") center/cover no-repeat; }
 .page-header--nosotros    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-nosotros.jpg") center/cover no-repeat; }
-.page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/handshake.jpg") center 15%/cover no-repeat; }
+.page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/handshake.jpg") center 20%/cover no-repeat; }
 .page-header--novedades   { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-negocios-sostenibles.jpg") center 20%/cover no-repeat; }
 
 /* Acciones Empáticas: cada diapositiva puede traer su propio fondo
