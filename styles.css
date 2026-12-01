@@ -747,15 +747,13 @@ section {
 }
 .academy-course-card .academy-feature-actions {
   margin-top: 4px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .academy-course-card .academy-feature-actions .btn {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 110px;
   padding: 10px 8px;
   font-size: 0.85rem;
-  white-space: nowrap;
   text-align: center;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -832,16 +830,11 @@ section {
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
+  margin-bottom: 20px;
   display: flex;
   flex-flow: row wrap;
   align-items: center;
-  border-bottom: 1px solid var(--line);
-  transition: all 0.3s ease-in-out;
-}
-.academy-feature:hover,
-.academy-feature:focus-within {
   background: var(--dark-teal);
-  border-bottom-color: var(--teal);
 }
 /* Velo oscuro de izquierda a derecha: el texto siempre cae sobre esta zona,
    asi que siempre se lee bien sin importar que haya debajo en la foto. */
@@ -850,14 +843,8 @@ section {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgba(8, 31, 33, 0.9) 0%, rgba(8, 31, 33, 0.72) 35%, rgba(8, 31, 33, 0.3) 58%, rgba(8, 31, 33, 0) 78%);
-  opacity: 0;
-  transition: opacity 0.5s ease-in-out;
   pointer-events: none;
   z-index: 1;
-}
-.academy-feature:hover::before,
-.academy-feature:focus-within::before {
-  opacity: 1;
 }
 .academy-feature-img {
   width: 100%;
@@ -869,17 +856,10 @@ section {
      arriba, el recorte de object-fit:cover siempre sale por abajo. */
   object-position: top;
   display: block;
-  visibility: hidden;
-  opacity: 0;
-  transition: all 0.5s ease-in-out;
+  opacity: 0.85;
 }
 .academy-feature-img--fallback {
   background: linear-gradient(135deg, var(--dark-teal) 0%, var(--teal-deep) 100%);
-}
-.academy-feature:hover .academy-feature-img,
-.academy-feature:focus-within .academy-feature-img {
-  visibility: visible;
-  opacity: 0.85;
 }
 
 .academy-feature-content {
@@ -894,10 +874,8 @@ section {
      corresponda), sin que ninguna regla de flex lo estire de mas. */
   display: block;
   padding-right: 32%;
-  /* Deja espacio fijo arriba para el h3 (que es position:absolute y no empuja el
-     resto del contenido), suficiente para titulos de hasta 3 lineas al tamano
-     normal (hover). Asi el tag/meta/precio nunca quedan tapados por el titulo. */
-  padding-top: clamp(4.8rem, 11vw, 6.2rem);
+  padding-top: 2.2rem;
+  padding-bottom: 2.2rem;
 }
 .academy-feature-content h3 {
   font-family: var(--font-head);
@@ -905,30 +883,13 @@ section {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--ink);
-  margin: 0;
-  width: 60%;
-  transform: scale(1.5);
-  transform-origin: left top;
-  position: absolute;
-  transition: all 0.6s ease-in-out;
-  top: 30%;
-}
-.academy-feature:hover .academy-feature-content h3,
-.academy-feature:focus-within .academy-feature-content h3 {
-  transform: scale(1.15);
   color: var(--white);
-  top: 0;
+  margin: 0 0 0.6em;
+  width: 60%;
 }
 .academy-feature-content .academy-tag,
 .academy-feature-content .academy-course-meta,
 .academy-feature-content .academy-course-price,
-.academy-feature-content .academy-feature-actions {
-  visibility: hidden;
-  opacity: 0;
-  transition: all 0.35s ease-in-out;
-}
-.academy-feature-content .academy-course-meta,
 .academy-feature-content .academy-feature-actions {
   color: var(--white);
 }
@@ -946,17 +907,6 @@ section {
 }
 .academy-feature-content .academy-course-price small {
   color: rgba(246, 236, 215, 0.85);
-}
-.academy-feature:hover .academy-feature-content .academy-tag,
-.academy-feature:hover .academy-feature-content .academy-course-meta,
-.academy-feature:hover .academy-feature-content .academy-course-price,
-.academy-feature:hover .academy-feature-content .academy-feature-actions,
-.academy-feature:focus-within .academy-feature-content .academy-tag,
-.academy-feature:focus-within .academy-feature-content .academy-course-meta,
-.academy-feature:focus-within .academy-feature-content .academy-course-price,
-.academy-feature:focus-within .academy-feature-content .academy-feature-actions {
-  visibility: visible;
-  opacity: 1;
 }
 .academy-feature-actions {
   display: flex;
@@ -1280,6 +1230,7 @@ section {
 .page-header--soluciones  { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-field.jpg") center/cover no-repeat; }
 .page-header--contacto    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-contacto.jpg") center/cover no-repeat; }
 .page-header--negocios    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/team-wide.jpg") center/cover no-repeat; }
+.page-header--nosotros    { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-nosotros.jpg") center/cover no-repeat; }
 .page-header--negocios-sostenibles { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/header-negocios-sostenibles.jpg") center 20%/cover no-repeat; }
 .page-header--novedades   { background: linear-gradient(160deg, rgba(15,78,84,.74) 0%, rgba(13,59,64,.84) 100%), url("images/handshake.jpg") center/cover no-repeat; }
 

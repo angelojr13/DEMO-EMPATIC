@@ -285,7 +285,7 @@ if (!reduceMotion) {
   wrap.className = 'social-float';
   wrap.innerHTML =
     '<a href="https://www.linkedin.com/company/empatic-sostenibilidad/" aria-label="LinkedIn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-4c0-1.5 1-2.4 2.3-2.4 1.3 0 2.2.9 2.2 2.4v4"/></svg></a>' +
-    '<a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="4"/><path d="m10.5 9.5 5 2.5-5 2.5V9.5Z"/></svg></a>';
+    '<a href="https://www.youtube.com/@SostenibilidadSinFloro" aria-label="YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="4"/><path d="m10.5 9.5 5 2.5-5 2.5V9.5Z"/></svg></a>';
   document.body.appendChild(wrap);
 
   var DARK_BG_SELECTOR = '.section-dark, .page-header, .hero, .case-hero, .ae-hero-band, .academy-access-bar, .course-hero-form, .site-footer';
@@ -481,6 +481,31 @@ function empaticImageUrl(link, width) {
   return link;
 }
 
+/* El banner de Drive (lh3.googleusercontent.com) a veces lo bloquea Chrome con
+   ERR_BLOCKED_BY_ORB al pedirlo como <img> (pasa con algunos archivos si y
+   otros no, aunque todos respondan 200 por curl). Como ya tenemos copia local
+   de las 4 fotos de programas, la usamos directo en vez de depender de Drive. */
+var EMPATIC_PROGRAMA_BANNER_LOCAL = {
+  p1: 'images/programa-p1-social.jpg',
+  p2: 'images/programa-p2-predial.jpg',
+  p3: 'images/programa-p3-riesgo.jpg',
+  p4: 'images/programa-p4-asg.jpg'
+};
+
+function empaticProgramaBannerUrl(r, width) {
+  var local = EMPATIC_PROGRAMA_BANNER_LOCAL[String((r && r.id) || '').toLowerCase()];
+  return local || empaticImageUrl(r && r.imagen_banner, width);
+}
+
+/* Mismo problema de ERR_BLOCKED_BY_ORB que los programas. Aqui si dejamos el
+   link de Drive como principal (para que la hoja siga siendo la fuente), pero
+   con una copia local de respaldo que entra por onerror si Drive falla. */
+var EMPATIC_WORKSHOP_BANNER_LOCAL = {
+  1: 'images/workshop-1-riesgo-nino.jpg',
+  2: 'images/workshop-2-asg-proveedores.jpg',
+  3: 'images/workshop-3-derechos-humanos.jpg'
+};
+
 function empaticSetBackgroundImage(el, url, cssVarName) {
   if (!el || !url) return;
   var img = new Image();
@@ -507,6 +532,13 @@ function empaticEscapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/* "7:00 a 10:30 p. m." a veces se corta justo entre "p." y "m." al final de
+   linea. Usamos un espacio irrompible ahi para que "p. m." / "a. m." nunca
+   se separen en dos lineas. */
+function empaticNoWrapAmPm(str) {
+  return empaticEscapeHtml(str).replace(/([ap])\.\s*m\./gi, '$1. m.');
 }
 
 var LINKEDIN_ICON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-3.96 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.68-2.91V8.48Z"/></svg>';
@@ -1629,7 +1661,7 @@ function empaticBarSplitHtml(str) {
     document.getElementById('detTitulo').textContent = r.titulo;
     document.getElementById('detDescripcion').textContent = r.objetivo || '';
 
-    var bannerSrc = empaticImageUrl(programaRow.imagen_banner, 1920);
+    var bannerSrc = empaticProgramaBannerUrl(programaRow, 1920);
     if (bannerSrc) container.style.setProperty('--course-bg-image', 'url(\'' + bannerSrc + '\')');
 
     var volverPrograma = document.getElementById('detVolverPrograma');
@@ -1713,11 +1745,11 @@ function empaticBarSplitHtml(str) {
     document.getElementById('detTitulo').textContent = idUpper + ' · ' + r.nombre;
     document.getElementById('detDescripcion').textContent = r.objetivo_general || '';
 
-    var bannerSrc = empaticImageUrl(r.imagen_banner, 1920);
+    var bannerSrc = empaticProgramaBannerUrl(r, 1920);
     if (bannerSrc) container.style.setProperty('--course-bg-image', 'url(\'' + bannerSrc + '\')');
 
     var aliado = r.aliado ? ' · Descuento exclusivo para aliados' : '';
-    var diaHorario = [r.dia, r.horario].filter(Boolean).join(' · ') + aliado;
+    var diaHorario = ([r.dia, r.horario].filter(Boolean).join(' · ') + aliado).replace(/([ap])\.\s*m\./gi, '$1. m.');
     document.getElementById('detMetaRow').innerHTML = [
       ['Día y horario', diaHorario],
       ['Fechas', r.fechas_texto],
@@ -1814,7 +1846,7 @@ empaticActivateScrollEffects(document);
 function empaticProgramaCardHtml(r) {
   var aliadoTag = r.aliado ? '<span class="academy-tag">Descuento exclusivo para aliados</span>' : '';
   var idUpper = String(r.id || '').toUpperCase();
-  var banner = empaticImageUrl(r.imagen_banner, 1920);
+  var banner = empaticProgramaBannerUrl(r, 1920);
   var imgTag = banner
     ? '<img class="academy-feature-img" src="' + empaticEscapeHtml(banner) + '" alt="' + empaticEscapeHtml(idUpper) + ' · ' + empaticEscapeHtml(r.nombre) + '" loading="lazy">'
     : '<div class="academy-feature-img academy-feature-img--fallback" aria-hidden="true"></div>';
@@ -1827,7 +1859,7 @@ function empaticProgramaCardHtml(r) {
         '<span class="academy-tag">' + empaticEscapeHtml(r.card_tag || idUpper) + '</span>' +
         aliadoTag +
         resumen +
-        '<p class="academy-course-meta">6 cursos · ' + empaticEscapeHtml(r.dia) + ' · ' + empaticEscapeHtml(r.horario) + '</p>' +
+        '<p class="academy-course-meta">6 cursos · ' + empaticEscapeHtml(r.dia) + ' · ' + empaticNoWrapAmPm(r.horario) + '</p>' +
         '<p class="academy-course-price">' + empaticEscapeHtml(r.precio_contado) + ' al contado <small>o ' + empaticEscapeHtml(r.precio_cuotas) + '</small></p>' +
         '<div class="academy-feature-actions">' +
           '<a href="programa.html?id=' + encodeURIComponent(r.id) + '" class="btn btn-outline btn-sm">Conoce el programa</a>' +
@@ -1861,7 +1893,7 @@ function empaticCursoAcademyCardHtml(r) {
       '<p class="academy-course-meta"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
         '<span class="academy-course-meta-lines">' +
           '<span class="academy-course-meta-line">' + empaticEscapeHtml(programaLabel) + ' · Inicio ' + empaticEscapeHtml(empaticFormatFechaSheet(r.inicio)) + '</span>' +
-          '<span class="academy-course-meta-line">Horario ' + empaticEscapeHtml(r.horario) + '</span>' +
+          '<span class="academy-course-meta-line">Horario ' + empaticNoWrapAmPm(r.horario) + '</span>' +
         '</span>' +
       '</p>' +
       '<p class="academy-course-price">' + empaticEscapeHtml(r.inversion) + ' <small>· ' + empaticEscapeHtml(r.precio_aliado) + ' aliados</small></p>' +
@@ -1876,8 +1908,10 @@ function empaticCursoAcademyCardHtml(r) {
 function empaticWorkshopCardHtml(r) {
   var waHref = 'https://wa.me/51974131951?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
   var banner = empaticImageUrl(r.imagen_banner, 1920);
+  var localFallback = EMPATIC_WORKSHOP_BANNER_LOCAL[Number(r.p)];
+  var onerror = localFallback ? ' onerror="this.onerror=null;this.src=\'' + localFallback + '\';"' : '';
   var imgTag = banner
-    ? '<img class="academy-feature-img" src="' + empaticEscapeHtml(banner) + '" alt="' + empaticEscapeHtml(r.titulo) + '" loading="lazy">'
+    ? '<img class="academy-feature-img" src="' + empaticEscapeHtml(banner) + '" alt="' + empaticEscapeHtml(r.titulo) + '" loading="lazy"' + onerror + '>'
     : '<div class="academy-feature-img academy-feature-img--fallback" aria-hidden="true"></div>';
   return (
     '<div class="academy-feature reveal-up">' +
@@ -1929,9 +1963,11 @@ function empaticWorkshopCardHtml(r) {
   var cursosEmpty = document.getElementById('cursosEmpty');
 
   function wireVerCursosButtons() {
+    var academyTabs = document.querySelector('.academy-tabs');
     Array.prototype.slice.call(document.querySelectorAll('.academy-ver-cursos')).forEach(function (btn) {
       btn.addEventListener('click', function () {
         activatePanel('panel-cursos');
+        if (academyTabs) academyTabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
         var filtroPrograma = document.getElementById('filtroPrograma');
         if (filtroPrograma) {
           filtroPrograma.value = btn.getAttribute('data-programa');
@@ -1980,6 +2016,10 @@ function empaticWorkshopCardHtml(r) {
     empaticFetchTipo('workshops').catch(function (err) { console.error('No se pudieron cargar los workshops:', err); return []; })
   ]).then(function (results) {
     var programas = results[0], cursos = results[1], workshops = results[2];
+    var mesOrden = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    cursos = cursos.slice().sort(function (a, b) {
+      return mesOrden.indexOf(String(a.mes || '').toLowerCase()) - mesOrden.indexOf(String(b.mes || '').toLowerCase());
+    });
     if (programasGrid) programasGrid.innerHTML = programas.map(empaticProgramaCardHtml).join('');
     if (cursosGrid) cursosGrid.innerHTML = cursos.map(empaticCursoAcademyCardHtml).join('');
     if (workshopsGrid) workshopsGrid.innerHTML = workshops.map(empaticWorkshopCardHtml).join('');
