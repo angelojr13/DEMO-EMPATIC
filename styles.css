@@ -64,7 +64,7 @@ html {
      con el borde superior de la pantalla, y el header lo tapaba, dejando la
      vista a mitad del siguiente bloque. scroll-padding-top reserva ese
      espacio para cualquier salto a #ancla en todo el sitio. */
-  scroll-padding-top: 90px;
+  scroll-padding-top: 130px;
 }
 
 body {
