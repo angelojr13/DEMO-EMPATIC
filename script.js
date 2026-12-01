@@ -1,14 +1,17 @@
-/* ---------- Interruptores manuales: Casos de exito / Podcast / Novedades ---------- */
-/* Angie: mientras el Sheet todavia tenga filas de prueba (no casos, episodios,
-   articulos o actividades reales), deja esto en "false" para que la pagina
-   muestre el estado "Proximamente" en vez de esos datos dummy. Apenas
-   reemplaces las filas de prueba por contenido real en el Sheet que
-   corresponda, cambia el valor a "true" (o borra la linea) y esa seccion
-   pasa a mostrar la grilla/carrusel real solita. */
+/* ---------- Interruptores manuales: Casos de exito / Podcast ---------- */
+/* Angie: mientras el Sheet todavia tenga filas de prueba (no casos ni
+   episodios reales), deja esto en "false" para que la pagina muestre el
+   estado "Proximamente" en vez de esos datos dummy. Apenas reemplaces las
+   filas de prueba por contenido real en el Sheet que corresponda, cambia el
+   valor a "true" (o borra la linea) y esa seccion pasa a mostrar la
+   grilla/carrusel real solita.
+   Articulos, actividades y publicaciones (Novedades) YA NO usan un
+   interruptor manual: el bloque "Proximamente" aparece o desaparece solo
+   segun si el Sheet tiene filas con publicar = "SI". Asegurate de marcar
+   publicar = "NO" (o borrar) las filas de prueba en esos 3 tabs del Sheet
+   antes de que esto se vea en vivo. */
 var EMPATIC_CASOS_LISTOS = false;
 var EMPATIC_PODCAST_LISTO = false;
-var EMPATIC_ARTICULOS_LISTOS = false;
-var EMPATIC_ACTIVIDADES_LISTAS = false;
 
 const nav = document.querySelector('.nav');
 const navToggle = document.getElementById('navToggle');
@@ -835,14 +838,31 @@ function empaticArticuloCardHtml(r) {
   var miniatura = empaticImageUrl(r.imagen_miniatura);
   var mediaAttr = miniatura ? ' data-bg-url="' + empaticEscapeHtml(miniatura) + '"' : '';
   var href = 'articulo.html?slug=' + encodeURIComponent(empaticItemSlug([r.categoria, r.titulo]));
+  var fecha = r.fecha ? '<p class="article-card-author">' + empaticEscapeHtml(empaticFormatFechaSheet(r.fecha)) + '</p>' : '';
   return (
-    '<a class="article-card" href="' + href + '">' +
+    '<a class="article-card" href="' + href + '" data-categoria="' + empaticEscapeHtml(String(r.categoria || '').toLowerCase()) + '">' +
       '<div class="article-card-media"' + mediaAttr + ' aria-hidden="true"></div>' +
       '<div class="article-card-body">' +
         '<span class="article-card-tag article-card-tag--ready">' + empaticEscapeHtml(r.categoria) + '</span>' +
         '<h4>' + empaticEscapeHtml(r.titulo) + '</h4>' +
-        '<p class="article-card-author">' + empaticEscapeHtml(r.autor) + '</p>' +
-        '<span class="article-card-cta">Leer artículo completo →</span>' +
+        fecha +
+        '<span class="article-card-cta">Leer artículo →</span>' +
+      '</div>' +
+    '</a>'
+  );
+}
+
+function empaticPublicacionCardHtml(r) {
+  var portada = empaticImageUrl(r.imagen_portada);
+  var mediaAttr = portada ? ' data-bg-url="' + empaticEscapeHtml(portada) + '"' : '';
+  var link = r.archivo_link || r.link_destino || '#';
+  return (
+    '<a class="article-card" href="' + empaticEscapeHtml(link) + '" target="_blank" rel="noopener">' +
+      '<div class="article-card-media"' + mediaAttr + ' aria-hidden="true"></div>' +
+      '<div class="article-card-body">' +
+        '<span class="article-card-tag article-card-tag--ready">' + empaticEscapeHtml(r.tipo_publicacion || 'Guía') + '</span>' +
+        '<h4>' + empaticEscapeHtml(r.titulo) + '</h4>' +
+        '<span class="article-card-cta">Descargar →</span>' +
       '</div>' +
     '</a>'
   );
@@ -875,15 +895,30 @@ function empaticParagraphsHtml(str) {
   return parts.map(function (p) { return '<p>' + empaticEscapeHtml(p) + '</p>'; }).join('');
 }
 
+function empaticActividadEsPasada(r) {
+  if (!r.fecha) return false;
+  var d = new Date(r.fecha);
+  if (isNaN(d.getTime())) return false;
+  return d.getTime() < Date.now();
+}
+
 function empaticActividadCardHtml(r) {
   var portada = empaticImageUrl(r.imagen_portada);
   var attr = portada ? ' data-bg-url="' + empaticEscapeHtml(portada) + '"' : '';
   var href = 'actividad.html?slug=' + encodeURIComponent(empaticItemSlug([r.tipo_actividad, r.titulo]));
+  var fechaBadge = r.fecha ? '<span class="event-item-date">' + empaticEscapeHtml(empaticFormatFechaSheet(r.fecha)) + '</span>' : '';
+  var modalidad = r.modalidad ? '<span class="event-item-modalidad">' + empaticEscapeHtml(r.modalidad) + '</span>' : '';
+  var pasada = empaticActividadEsPasada(r);
+  var cta = pasada
+    ? (empaticEsWebinar(r.tipo_actividad) ? 'Ver grabación →' : 'Ver fotos →')
+    : 'Inscríbete →';
   return (
     '<a class="event-item" href="' + href + '"' + attr + '>' +
+      fechaBadge +
       '<span class="event-item-tag">' + empaticEscapeHtml(r.tipo_actividad) + '</span>' +
       '<span class="event-item-title">' + empaticEscapeHtml(r.titulo) + '</span>' +
-      '<span class="event-item-cta">Ver más →</span>' +
+      modalidad +
+      '<span class="event-item-cta">' + cta + '</span>' +
     '</a>'
   );
 }
@@ -945,29 +980,80 @@ function empaticActividadCardHtml(r) {
   var track = document.getElementById('articulosTrack');
   var nextBtn = document.getElementById('articulosNextBtn');
   var prevBtn = document.getElementById('articulosPrevBtn');
+  var filtros = document.getElementById('blogFiltros');
   if (!track || !nextBtn || !prevBtn) return;
 
   empaticFetchTipo('articulos').then(function (rows) {
-    if (!EMPATIC_ARTICULOS_LISTOS || !rows.length) {
+    if (!rows.length) {
       var wrap = track.closest('.novedades-carousel-wrap');
       wrap.innerHTML =
         '<div class="caso-empty-state reveal-up">' +
           '<span class="eyebrow">Próximamente</span>' +
           '<h3>Estamos preparando nuestros primeros artículos</h3>' +
-          '<p>Muy pronto vas a encontrar aquí artículos de opinión, guías prácticas y reportes de impacto sobre sostenibilidad y gestión territorial.</p>' +
+          '<p>Muy pronto encontrarás aquí análisis y guías prácticas sobre sostenibilidad, cumplimiento y gestión territorial.</p>' +
+        '</div>';
+      empaticActivateScrollEffects(wrap);
+      return;
+    }
+    if (filtros) filtros.hidden = false;
+
+    function renderArticulos(filtered) {
+      var pages = empaticBuildCircularPages(filtered, ARTICULOS_PAGE_SIZE);
+      var pagesHtml = pages.map(function (pageItems) {
+        return '<div class="novedades-page grid-3">' + pageItems.map(empaticArticuloCardHtml).join('') + '</div>';
+      }).join('');
+      track.innerHTML = pagesHtml;
+      empaticApplyBgUrls(track);
+      initNovedadesCarousel(track, nextBtn, prevBtn, { circular: true });
+    }
+
+    renderArticulos(rows);
+
+    if (filtros) {
+      Array.prototype.slice.call(filtros.querySelectorAll('.novedades-filter-chip')).forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          filtros.querySelectorAll('.novedades-filter-chip').forEach(function (c) { c.classList.remove('is-active'); });
+          chip.classList.add('is-active');
+          var categoria = chip.getAttribute('data-categoria');
+          var filtered = categoria ? rows.filter(function (r) { return String(r.categoria || '').toLowerCase() === categoria; }) : rows;
+          renderArticulos(filtered);
+        });
+      });
+    }
+  }).catch(function (err) {
+    console.error('No se pudieron cargar los artículos:', err);
+  }).finally(function () {
+    empaticHideLoadingOverlay();
+  });
+})();
+
+(function () {
+  var track = document.getElementById('publicacionesTrack');
+  var nextBtn = document.getElementById('publicacionesNextBtn');
+  var prevBtn = document.getElementById('publicacionesPrevBtn');
+  if (!track || !nextBtn || !prevBtn) return;
+
+  empaticFetchTipo('publicaciones').then(function (rows) {
+    if (!rows.length) {
+      var wrap = track.closest('.novedades-carousel-wrap');
+      wrap.innerHTML =
+        '<div class="caso-empty-state reveal-up">' +
+          '<span class="eyebrow">Próximamente</span>' +
+          '<h3>Nuestras primeras guías descargables</h3>' +
+          '<p>Muy pronto podrás descargar guías prácticas y el Radar de Inteligencia Territorial EMPATIC.</p>' +
         '</div>';
       empaticActivateScrollEffects(wrap);
       return;
     }
     var pages = empaticBuildCircularPages(rows, ARTICULOS_PAGE_SIZE);
     var pagesHtml = pages.map(function (pageItems) {
-      return '<div class="novedades-page grid-3">' + pageItems.map(empaticArticuloCardHtml).join('') + '</div>';
+      return '<div class="novedades-page grid-3">' + pageItems.map(empaticPublicacionCardHtml).join('') + '</div>';
     }).join('');
     track.innerHTML = pagesHtml;
     empaticApplyBgUrls(track);
     initNovedadesCarousel(track, nextBtn, prevBtn, { circular: true });
   }).catch(function (err) {
-    console.error('No se pudieron cargar los artículos:', err);
+    console.error('No se pudieron cargar las publicaciones:', err);
   }).finally(function () {
     empaticHideLoadingOverlay();
   });
@@ -980,13 +1066,13 @@ function empaticActividadCardHtml(r) {
   if (!track || !nextBtn || !prevBtn) return;
 
   empaticFetchTipo('actividades').then(function (rows) {
-    if (!EMPATIC_ACTIVIDADES_LISTAS || !rows.length) {
+    if (!rows.length) {
       var wrap = track.closest('.novedades-carousel-wrap');
       wrap.innerHTML =
         '<div class="caso-empty-state reveal-up">' +
           '<span class="eyebrow">Próximamente</span>' +
-          '<h3>Estamos documentando nuestra presencia en territorio</h3>' +
-          '<p>Muy pronto vas a encontrar aquí nuestra participación en foros, congresos, talleres regionales e intervenciones comunitarias.</p>' +
+          '<h3>Nuestro primer webinar del año</h3>' +
+          '<p>Cada mes realizamos un webinar gratuito. Suscríbete para recibir la invitación.</p>' +
         '</div>';
       empaticActivateScrollEffects(wrap);
       return;

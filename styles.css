@@ -2532,7 +2532,8 @@ section {
   gap: 10px;
 }
 
-.newsletter-form input[type="email"] {
+.newsletter-form input[type="email"],
+.newsletter-form input[type="text"] {
   width: 280px;
   background: var(--bg-tint);
   border: 1px solid var(--line);
@@ -2554,7 +2555,8 @@ section {
     width: 100%;
   }
 
-  .newsletter-form input[type="email"] {
+  .newsletter-form input[type="email"],
+  .newsletter-form input[type="text"] {
     width: 100%;
   }
 }
@@ -5983,6 +5985,61 @@ section {
   font-size: 0.78rem;
   font-weight: 600;
   margin-top: 6px;
+}
+.event-item .event-item-date {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  background: rgba(8, 31, 33, 0.72);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+}
+.event-item .event-item-modalidad {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  z-index: 1;
+  color: var(--text-on-dark-faint);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* ---------- Novedades: filtro de categoria del blog (chips) ---------- */
+.novedades-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: -8px 0 32px;
+}
+.novedades-filter-chip {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.novedades-filter-chip:hover {
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+.novedades-filter-chip.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--white);
 }
 
 

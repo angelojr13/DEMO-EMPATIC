@@ -95,17 +95,25 @@
 <section class="page-header page-header--novedades">
   <div class="container">
     <span class="eyebrow">Novedades</span>
-    <h1>Blog, publicaciones y presencia en territorio</h1>
-    <p>El centro de conocimiento de EMPATIC sobre sostenibilidad estratégica, criterios ASG y gestión territorial.</p>
+    <h1>Ideas, publicaciones y eventos sobre sostenibilidad aplicada</h1>
+    <p>Análisis, guías y actividades para que tu empresa y tu equipo estén al día en criterios ASG, normativa y gestión territorial.</p>
   </div>
 </section>
 
 <section class="section section-light" id="blog">
   <div class="container">
     <div class="section-head center section-head--wide">
-      <span class="eyebrow">Artículos y análisis</span>
+      <span class="eyebrow">Blog</span>
       <h2>Tendencias, normativa y gestión sostenible</h2>
-      <p>Artículos de opinión, guías prácticas, reportes de impacto y más para fortalecer tu gestión.</p>
+      <p>Artículos claros y prácticos sobre lo que hoy exigen los clientes, el Estado y los territorios a las empresas.</p>
+    </div>
+
+    <div class="novedades-filters" id="blogFiltros" hidden>
+      <button type="button" class="novedades-filter-chip is-active" data-categoria="">Todas</button>
+      <button type="button" class="novedades-filter-chip" data-categoria="asg y proveedores">ASG y proveedores</button>
+      <button type="button" class="novedades-filter-chip" data-categoria="normativa">Normativa</button>
+      <button type="button" class="novedades-filter-chip" data-categoria="gestión social y territorial">Gestión social y territorial</button>
+      <button type="button" class="novedades-filter-chip" data-categoria="riesgos y el niño">Riesgos y El Niño</button>
     </div>
 
     <div class="novedades-carousel-wrap">
@@ -126,25 +134,34 @@
 
 <section class="section section-dark" id="publicaciones">
   <div class="container">
-    <div class="section-head center">
+    <div class="section-head center section-head--wide">
       <span class="eyebrow">Publicaciones</span>
-      <h2>Descargables</h2>
-      <p>Catálogo de EMPATIC Academy, guía para proveedores, boletines y el Radar de Inteligencia Territorial.</p>
+      <h2>Guías y documentos para descargar</h2>
+      <p>Herramientas y estudios elaborados por nuestro equipo para apoyar tu gestión.</p>
     </div>
-    <div class="caso-empty-state reveal-up">
-      <span class="eyebrow">Próximamente</span>
-      <h3>Estamos preparando nuestro primer material descargable</h3>
-      <p>Muy pronto vas a poder descargar aquí nuestro catálogo, la guía para proveedores, boletines y el Radar de Inteligencia Territorial.</p>
+
+    <div class="novedades-carousel-wrap">
+      <button type="button" class="team-nav-btn team-nav-prev" id="publicacionesPrevBtn" aria-label="Grupo anterior de publicaciones" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="novedades-carousel">
+        <div class="novedades-track" id="publicacionesTrack">
+          <!-- Publicaciones generadas dinamicamente desde EMPATIC - Blog y Podcast (tab PUBLICACIONES) via script.js -->
+        </div>
+      </div>
+      <button type="button" class="team-nav-btn team-nav-next" id="publicacionesNextBtn" aria-label="Siguiente grupo de publicaciones" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
   </div>
 </section>
 
 <section class="section section-light" id="eventos">
   <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Actividades y eventos</span>
-      <h2>Nuestra presencia en territorio</h2>
-      <p>Registros de nuestra participación en foros, congresos, talleres regionales e intervenciones comunitarias.</p>
+    <div class="section-head center section-head--wide">
+      <span class="eyebrow">Eventos</span>
+      <h2>Webinars, charlas y actividades</h2>
+      <p>Espacios gratuitos y abiertos para aprender, conectar y conversar sobre sostenibilidad aplicada.</p>
     </div>
 
     <div class="novedades-carousel-wrap">
@@ -159,6 +176,23 @@
       <button type="button" class="team-nav-btn team-nav-next" id="actividadesNextBtn" aria-label="Siguiente actividad" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="cta-banner">
+      <div class="cta-copy">
+        <h2>Recibe nuestras novedades</h2>
+        <p>Artículos, guías e invitaciones a eventos, una vez al mes en tu correo.</p>
+      </div>
+      <form class="newsletter-form" data-form-tipo="newsletter" onsubmit="return false;">
+        <input type="text" name="nombre" placeholder="Tu nombre" required aria-label="Nombre">
+        <input type="email" name="email" placeholder="Ingresa tu correo electrónico" required aria-label="Correo electrónico">
+        <div class="g-recaptcha" data-sitekey="6LeBYzguAAAAAKMFfIDsJ-_DjQLAvimYjJ-bGquY" data-size="compact"></div>
+        <button type="submit" class="btn btn-primary">Suscribirme</button>
+      </form>
     </div>
   </div>
 </section>
