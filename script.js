@@ -1686,11 +1686,11 @@ function empaticBarSplitHtml(str) {
 
     var metaItems = [
       ['Fechas', r.fechas_texto || r.inicio],
-      ['Duración', r.duracion],
+      ['Horario', r.horario],
       ['Modalidad', r.modalidad]
     ].filter(function (m) { return m[1]; });
     document.getElementById('detMetaRow').innerHTML = metaItems.map(function (m) {
-      return '<li><span>' + empaticEscapeHtml(m[0]) + '</span>' + empaticEscapeHtml(m[1]) + '</li>';
+      return '<li><span>' + empaticEscapeHtml(m[0]) + '</span>' + empaticNoWrapAmPm(m[1]) + '</li>';
     }).join('');
 
     var aprenderasList = document.getElementById('detAprenderas');
@@ -1880,26 +1880,30 @@ function empaticFormatFechaSheet(v) {
   return dd + '/' + mm + '/' + d.getUTCFullYear();
 }
 
-function empaticCursoAcademyCardHtml(r) {
+function empaticCursoAcademyCardHtml(r, i) {
   var programaLabel = String(r.programa || '').toUpperCase();
   var texto = String(r.titulo || '').toLowerCase();
+  var iconColor = (i % 2 === 0) ? 'teal' : 'gold';
   return (
     '<div class="card academy-course-card" data-programa="' + empaticEscapeHtml(r.programa) + '" data-mes="' + empaticEscapeHtml(r.mes) + '" data-dia="' + empaticEscapeHtml(r.dia) + '" data-texto="' + empaticEscapeHtml(texto) + '">' +
-      '<div class="academy-card-head">' +
-        '<div class="icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>' +
-        '<span class="academy-tag">' + empaticEscapeHtml(r.card_tag || '') + '</span>' +
+      '<div class="course-header">' +
+        '<div class="course-icon ' + iconColor + '" aria-hidden="true"><span>▦</span></div>' +
+        '<span class="course-badge">' + empaticEscapeHtml(r.card_tag || '') + '</span>' +
       '</div>' +
-      '<h3><a href="curso.html?slug=' + encodeURIComponent(r.slug || '') + '">' + empaticEscapeHtml(r.titulo) + '</a></h3>' +
-      '<p class="academy-course-meta"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
-        '<span class="academy-course-meta-lines">' +
-          '<span class="academy-course-meta-line">' + empaticEscapeHtml(programaLabel) + ' · Inicio ' + empaticEscapeHtml(empaticFormatFechaSheet(r.inicio)) + '</span>' +
-          '<span class="academy-course-meta-line">Horario ' + empaticNoWrapAmPm(r.horario) + '</span>' +
-        '</span>' +
-      '</p>' +
-      '<p class="academy-course-price">' + empaticEscapeHtml(r.inversion) + ' <small>· ' + empaticEscapeHtml(r.precio_aliado) + ' aliados</small></p>' +
-      '<div class="academy-feature-actions">' +
-        '<a href="curso.html?slug=' + encodeURIComponent(r.slug || '') + '" class="btn btn-outline btn-sm">Ver curso</a>' +
-        '<a href="' + empaticEscapeHtml(r.form_link || '#') + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Matricúlate ya</a>' +
+      '<h3 class="course-title">' + empaticEscapeHtml(r.titulo) + '</h3>' +
+      '<div class="course-date">' +
+        '<span class="date-icon" aria-hidden="true">◷</span>' +
+        '<span>' + empaticEscapeHtml(programaLabel) + ' · Inicio ' + empaticEscapeHtml(empaticFormatFechaSheet(r.inicio)) + '</span>' +
+      '</div>' +
+      '<div class="course-spacer"></div>' +
+      '<div class="course-price">' +
+        '<span class="price-main">' + empaticEscapeHtml(r.inversion) + '</span>' +
+        '<span class="price-separator">·</span>' +
+        '<span class="price-secondary">' + empaticEscapeHtml(r.precio_aliado) + ' aliados</span>' +
+      '</div>' +
+      '<div class="course-actions">' +
+        '<a href="curso.html?slug=' + encodeURIComponent(r.slug || '') + '" class="btn btn-outline">Ver curso</a>' +
+        '<a href="' + empaticEscapeHtml(r.form_link || '#') + '" target="_blank" rel="noopener" class="btn btn-primary">Matricúlate ya</a>' +
       '</div>' +
     '</div>'
   );
