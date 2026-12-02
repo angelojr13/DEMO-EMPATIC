@@ -4257,6 +4257,13 @@ section {
   display: grid;
   gap: 18px;
 }
+/* Los hijos de un grid no se encogen bajo su ancho de contenido minimo por
+   defecto. El widget de reCAPTCHA (lo inyecta Google, no lo controlamos) no
+   es responsive y mide ~304px fijos, asi que en pantallas angostas obligaba
+   a todo el formulario (inputs incluidos) a desbordarse por la derecha. */
+.contact-form > * {
+  min-width: 0;
+}
 
 .form-row {
   display: grid;
