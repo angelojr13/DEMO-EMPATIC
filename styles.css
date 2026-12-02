@@ -870,6 +870,17 @@ section {
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(10, 44, 47, 0.15);
 }
+/* La regla base de .courses-grid vivia mas abajo en este archivo (cerca de
+   .grid-4), despues de estos @media. Con la misma especificidad, ganaba la
+   que aparecia despues en el archivo sin importar el ancho de pantalla, asi
+   que esto nunca bajaba de 4 columnas. Moverla aqui, antes de los @media,
+   deja que cada breakpoint la pise como corresponde. */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
 @media (max-width: 1200px) {
   .courses-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1817,13 +1828,6 @@ section {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 30px;
-}
-
-.courses-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
 }
 
 .card {
