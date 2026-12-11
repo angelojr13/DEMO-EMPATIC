@@ -272,7 +272,7 @@ if (!reduceMotion) {
 (function () {
   var wa = document.createElement('a');
   wa.className = 'wa-float';
-  wa.href = 'https://wa.me/51974131951';
+  wa.href = 'https://wa.me/51974596274';
   wa.target = '_blank';
   wa.rel = 'noopener';
   wa.setAttribute('aria-label', 'Habla con un consultor por WhatsApp');
@@ -1108,7 +1108,7 @@ function empaticSolucionCardHtml(r) {
   var numero = ('0' + (r.numero || '')).slice(-2);
   var portada = empaticImageUrl(r.imagen_fondo);
   var mediaAttr = portada ? ' data-bg-url="' + empaticEscapeHtml(portada) + '"' : '';
-  var waHref = 'https://wa.me/51974131951?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
+  var waHref = 'https://wa.me/51974596274?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
   return (
     '<div class="sol-card">' +
       '<div class="sol-card-media"' + mediaAttr + ' aria-hidden="true"></div>' +
@@ -1149,7 +1149,7 @@ function empaticSolucionCardHtml(r) {
 function empaticAeSlideHtml(r) {
   var bg = empaticImageUrl(r.imagen_fondo);
   var dataBg = bg ? ' data-bg="' + empaticEscapeHtml(bg) + '"' : '';
-  var href = 'https://wa.me/51974131951?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
+  var href = 'https://wa.me/51974596274?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
   return (
     '<div class="ae-slide"' + dataBg + '>' +
       '<span class="eyebrow">' + empaticEscapeHtml(r.eyebrow) + '</span>' +
@@ -1189,7 +1189,7 @@ function empaticAeSlideHtml(r) {
     elements.forEach(function (el) {
       var mensaje = map[el.getAttribute('data-wa-key')];
       if (mensaje) {
-        el.href = 'https://wa.me/51974131951?text=' + encodeURIComponent(mensaje);
+        el.href = 'https://wa.me/51974596274?text=' + encodeURIComponent(mensaje);
       }
     });
   }).catch(function (err) {
@@ -1466,7 +1466,7 @@ function empaticCasoFeaturedHtml(r) {
             '<span class="eyebrow">Próximamente</span>' +
             '<h3>Estamos documentando nuestros primeros casos</h3>' +
             '<p>Muy pronto vas a poder ver aquí a las empresas que ya aplican sostenibilidad como ventaja competitiva, de la mano de EMPATIC.</p>' +
-            '<a href="https://wa.me/51974131951?text=Hola%2C%20quiero%20postular%20a%20la%20Red%20de%20Negocios%20Sostenibles%20de%20EMPATIC." class="btn btn-primary" target="_blank" rel="noopener">¿Tu empresa quiere ser uno de nuestros primeros casos?</a>' +
+            '<a href="https://wa.me/51974596274?text=Hola%2C%20quiero%20postular%20a%20la%20Red%20de%20Negocios%20Sostenibles%20de%20EMPATIC." class="btn btn-primary" target="_blank" rel="noopener">¿Tu empresa quiere ser uno de nuestros primeros casos?</a>' +
           '</div>';
         empaticActivateScrollEffects(featuredBox);
       }
@@ -1996,7 +1996,7 @@ function empaticCursoAcademyCardHtml(r, i) {
 }
 
 function empaticWorkshopCardHtml(r) {
-  var waHref = 'https://wa.me/51974131951?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
+  var waHref = 'https://wa.me/51974596274?text=' + encodeURIComponent(r.whatsapp_mensaje || '');
   var banner = empaticImageUrl(r.imagen_banner, 1920);
   var localFallback = EMPATIC_WORKSHOP_BANNER_LOCAL[Number(r.p)];
   var onerror = localFallback ? ' onerror="this.onerror=null;this.src=\'' + localFallback + '\';"' : '';
