@@ -1878,7 +1878,7 @@ function empaticBarSplitHtml(str) {
     var precioEl = document.getElementById('detPrecio');
     if (precioEl && r.precio_contado) {
       precioEl.innerHTML = empaticEscapeHtml(r.precio_contado) + ' al contado'
-        + (r.precio_cuotas ? '<small>o ' + empaticEscapeHtml(r.precio_cuotas) + '</small>' : '');
+        + (r.precio_cuotas ? '<small>(' + empaticEscapeHtml(r.precio_cuotas) + ')</small>' : '');
     }
 
     var btnMatricula = document.getElementById('detBtnMatricula');

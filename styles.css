@@ -5672,6 +5672,16 @@ section {
   text-align: center;
   margin: 0;
 }
+.course-hero-form-note-wa {
+  color: var(--yellow);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.course-hero-form-note-wa:hover {
+  text-decoration: underline;
+}
 .course-hero-form .btn-outline {
   color: var(--white);
   border-color: rgba(246, 236, 215, 0.4);
