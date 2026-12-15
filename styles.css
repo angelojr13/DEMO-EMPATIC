@@ -5530,7 +5530,7 @@ section {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  justify-self: start;
+  justify-self: center;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -5655,13 +5655,14 @@ section {
   font-weight: 800;
   color: var(--white);
   margin: 0;
+  text-align: center;
 }
 .course-hero-price small {
   display: block;
   font-size: 0.8rem;
   font-weight: 500;
   color: rgba(246, 236, 215, 0.75);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 .course-hero-form .btn-block + .btn-block {
   margin-top: 0;
