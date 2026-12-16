@@ -484,6 +484,18 @@ function empaticImageUrl(link, width) {
   return link;
 }
 
+/* brochure_link acepta tanto una ruta local (docs/*.pdf, como p1/p3 hoy) como
+   un link de Drive pegado directo desde el Sheet; si es de Drive lo
+   convertimos a descarga directa (uc?export=download) en vez del visor. */
+function empaticBrochureUrl(link) {
+  if (!link) return '#';
+  var driveMatch = String(link).match(/\/d\/([a-zA-Z0-9_-]{10,})/) || String(link).match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  if (driveMatch) {
+    return 'https://drive.google.com/uc?export=download&id=' + driveMatch[1];
+  }
+  return link;
+}
+
 /* El banner de Drive (lh3.googleusercontent.com) a veces lo bloquea Chrome con
    ERR_BLOCKED_BY_ORB al pedirlo como <img> (pasa con algunos archivos si y
    otros no, aunque todos respondan 200 por curl). Como ya tenemos copia local
@@ -1799,7 +1811,7 @@ function empaticBarSplitHtml(str) {
     var btnMatricula = document.getElementById('detBtnMatricula');
     if (btnMatricula) btnMatricula.href = programaRow.form_link || r.form_link || '#';
     var btnBrochure = document.getElementById('detBtnBrochure');
-    if (btnBrochure) btnBrochure.href = programaRow.brochure_link || '#';
+    if (btnBrochure) btnBrochure.href = empaticBrochureUrl(programaRow.brochure_link);
   }).catch(function (err) {
     console.error('No se pudo cargar el curso:', err);
     empaticDetalleNotFound('Curso no encontrado', 'Es posible que este curso ya no esté disponible. Vuelve a EMPATIC Academy para ver los cursos activos.');
@@ -1846,7 +1858,7 @@ function empaticBarSplitHtml(str) {
     }).join('');
 
     var btnBrochure = document.getElementById('detBtnBrochure');
-    if (btnBrochure) btnBrochure.href = r.brochure_link || '#';
+    if (btnBrochure) btnBrochure.href = empaticBrochureUrl(r.brochure_link);
 
     var presentacionEl = document.getElementById('detPresentacion');
     if (presentacionEl) {
